@@ -8,3 +8,5 @@ build
 /captures
 .externalNativeBuild
 .cxx
+config.bat
+node_modules
