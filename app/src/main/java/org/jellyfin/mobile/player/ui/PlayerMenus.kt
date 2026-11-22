@@ -302,13 +302,12 @@ class PlayerMenus(
     }
 
     private fun createSpeedMenu() = PopupMenu(context, speedButton).apply {
-        for (step in SPEED_MENU_STEP_MIN..SPEED_MENU_STEP_MAX) {
-            val newSpeed = step * SPEED_MENU_STEP_SIZE
-            menu.add(SPEED_MENU_GROUP, step, Menu.NONE, "${newSpeed}x").isChecked = newSpeed == 1f
+        PLAYBACK_SPEEDS.forEachIndexed { index, speed ->
+            menu.add(SPEED_MENU_GROUP, index, Menu.NONE, "${speed}x").isChecked = speed == 1f
         }
         menu.setGroupCheckable(SPEED_MENU_GROUP, true, true)
         setOnMenuItemClickListener { clickedItem: MenuItem ->
-            fragment.onSpeedSelected(clickedItem.itemId * SPEED_MENU_STEP_SIZE).also { success ->
+            fragment.onSpeedSelected(PLAYBACK_SPEEDS[clickedItem.itemId]).also { success ->
                 if (success) clickedItem.isChecked = true
             }
         }
@@ -436,8 +435,6 @@ class PlayerMenus(
         private const val BITRATE_MEGA_BIT = 1_000_000
         private const val BITRATE_KILO_BIT = 1_000
 
-        private const val SPEED_MENU_STEP_SIZE = 0.25f
-        private const val SPEED_MENU_STEP_MIN = 2 // → 0.5x
-        private const val SPEED_MENU_STEP_MAX = 8 // → 2x
+        private val PLAYBACK_SPEEDS = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f, 4f)
     }
 }
