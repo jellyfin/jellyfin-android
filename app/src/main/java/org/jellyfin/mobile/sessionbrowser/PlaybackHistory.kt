@@ -1,8 +1,11 @@
 package org.jellyfin.mobile.sessionbrowser
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Handler
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -11,8 +14,9 @@ import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
@@ -23,21 +27,29 @@ class PlaybackHistory(
     private val currentAccount: () -> String?,
 ) : Player.Listener {
     @Serializable
-    private data class Track(val id: String, val title: String?, val artist: String?, val album: String?) {
+    private data class Track(
+        val id: String,
+        val title: String?,
+        val artist: String?,
+        val album: String?,
+        val artworkUri: String? = null,
+    ) {
         constructor(item: MediaItem) : this(
             item.mediaId,
             item.mediaMetadata.title?.toString(),
             item.mediaMetadata.artist?.toString(),
             item.mediaMetadata.albumTitle?.toString(),
+            item.mediaMetadata.artworkUri?.toString(),
         )
 
-        fun toMediaItem(): MediaItem = MediaItem.Builder()
+        fun toMediaItem(artwork: (Uri) -> Uri? = { it }): MediaItem = MediaItem.Builder()
             .setMediaId(id)
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(title)
                     .setArtist(artist)
                     .setAlbumTitle(album)
+                    .setArtworkUri(artworkUri?.toUri()?.let(artwork))
                     .setIsPlayable(true)
                     .build(),
             )
@@ -47,17 +59,27 @@ class PlaybackHistory(
     @Serializable
     private data class Queue(val tracks: List<Track>, val shuffleOrder: List<Int>)
 
+    private data class Snapshot(
+        val queue: Queue,
+        val index: Int,
+        val position: Long,
+        val shuffle: Boolean,
+        val repeat: Int,
+    )
+
     private val handler = Handler(player.applicationLooper)
     private val checkpoint = Runnable { save() }
     private var queueChanged = false
     private var savedActiveQueue = false
     private var restoring: Queue? = null
+    private var closed = false
 
     init {
         player.addListener(this)
     }
 
     val account: String? get() = currentAccount()
+    private val MediaItem.account: String? get() = (localConfiguration?.tag as? PlaybackTag)?.account
 
     override fun onTimelineChanged(timeline: Timeline, reason: Int) {
         if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
@@ -90,17 +112,16 @@ class PlaybackHistory(
         handler.removeCallbacks(checkpoint)
         val account = currentAccount() ?: return
         if (player.mediaItemCount == 0 || player.playbackState == Player.STATE_ENDED) {
-            if (savedActiveQueue && preferences.getString("account", null) == account) preferences.edit { clear() }
-            savedActiveQueue = false
+            // Keep the saved queue until this player has its own.
+            if (savedActiveQueue) clearIfOwned(account)
             return
         }
-        if (player.currentMediaItem?.localConfiguration?.tag != account) return
+        if (player.currentMediaItem?.account != account) return
 
         val writeQueue = queueChanged || !savedActiveQueue
         val indices = 0 until player.mediaItemCount
-        if (writeQueue && indices.any { player.getMediaItemAt(it).localConfiguration?.tag != account }) {
-            if (preferences.getString("account", null) == account) preferences.edit { clear() }
-            savedActiveQueue = false
+        if (writeQueue && indices.any { player.getMediaItemAt(it).account != account }) {
+            clearIfOwned(account)
             return
         }
         preferences.edit {
@@ -123,39 +144,72 @@ class PlaybackHistory(
         if (player.isPlaying) handler.postDelayed(checkpoint, CHECKPOINT_INTERVAL_MS)
     }
 
-    private fun readQueue(): Queue? {
-        val account = currentAccount() ?: return null
-        if (preferences.getString("account", null) != account) return null
-        val json = preferences.getString("queue", null) ?: return null
-        return try {
-            Json.decodeFromString<Queue>(json)
-        } catch (_: SerializationException) {
-            null
-        }
+    private fun clearIfOwned(account: String) {
+        if (preferences.getString("account", null) == account) preferences.edit { clear() }
+        savedActiveQueue = false
     }
 
-    fun resume(isForPlayback: Boolean, resolve: (MediaItem) -> MediaItem?): MediaItemsWithStartPosition? {
-        val queue = readQueue() ?: return null
-        val index = preferences.getInt("index", C.INDEX_UNSET)
-        if (index !in queue.tracks.indices) return null
-        val position = preferences.getLong("position", 0).coerceAtLeast(0)
-        if (!isForPlayback) return MediaItemsWithStartPosition(listOf(queue.tracks[index].toMediaItem()), 0, position)
-
-        if (queue.shuffleOrder.sorted() != queue.tracks.indices.toList()) return null
-        val items = queue.tracks.map { resolve(it.toMediaItem()) ?: return null }
-        restoring = queue
-        player.shuffleModeEnabled = preferences.getBoolean("shuffle", false)
-        player.repeatMode = preferences.getInt("repeat", Player.REPEAT_MODE_OFF)
-        return MediaItemsWithStartPosition(items, index, position)
+    suspend fun resume(
+        isForPlayback: Boolean,
+        cardArtwork: (Uri) -> Uri?,
+        resolve: (MediaItem, Boolean) -> MediaItem?,
+    ): MediaItemsWithStartPosition? {
+        val account = currentAccount() ?: return null
+        val restored = withContext(Dispatchers.IO) {
+            val saved = readSnapshot(preferences, account) ?: return@withContext null
+            val items = if (isForPlayback) {
+                saved.queue.tracks.mapIndexed { index, track ->
+                    resolve(track.toMediaItem(), index == saved.index) ?: return@withContext null
+                }
+            } else {
+                listOf(saved.queue.tracks[saved.index].toMediaItem(cardArtwork))
+            }
+            saved to MediaItemsWithStartPosition(items, if (isForPlayback) saved.index else 0, saved.position)
+        }
+        if (closed) return null
+        // Throw so Media3 plays the new queue. An empty result would clear it.
+        check(!isForPlayback || player.mediaItemCount == 0) { "Playback already has a queue" }
+        val (snapshot, result) = restored ?: return null
+        if (account != currentAccount()) return null
+        if (isForPlayback) {
+            restoring = snapshot.queue
+            player.shuffleModeEnabled = snapshot.shuffle
+            player.repeatMode = snapshot.repeat
+        }
+        return result
     }
 
     fun close() {
+        closed = true
         save()
         handler.removeCallbacks(checkpoint)
         player.removeListener(this)
     }
 
-    private companion object {
-        const val CHECKPOINT_INTERVAL_MS = 15_000L
+    internal companion object {
+        private const val CHECKPOINT_INTERVAL_MS = 15_000L
+
+        fun preferences(context: Context): SharedPreferences =
+            context.getSharedPreferences("library_playback", Context.MODE_PRIVATE)
+
+        fun canResume(context: Context, account: String): Boolean =
+            readSnapshot(preferences(context), account)?.queue?.tracks?.all { it.id.toLibraryItemId() != null } == true
+
+        private fun readSnapshot(preferences: SharedPreferences, account: String): Snapshot? {
+            val values = preferences.all
+            if (values["account"] != account) return null
+            val json = values["queue"] as? String ?: return null
+            val queue = try {
+                Json.decodeFromString<Queue>(json)
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
+            val index = values["index"] as? Int ?: C.INDEX_UNSET
+            val repeat = values["repeat"] as? Int ?: Player.REPEAT_MODE_OFF
+            if (index !in queue.tracks.indices || repeat !in Player.REPEAT_MODE_OFF..Player.REPEAT_MODE_ALL) return null
+            if (queue.shuffleOrder.sorted() != queue.tracks.indices.toList()) return null
+            val position = (values["position"] as? Long ?: 0).coerceAtLeast(0)
+            return Snapshot(queue, index, position, values["shuffle"] == true, repeat)
+        }
     }
 }

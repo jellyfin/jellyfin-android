@@ -16,7 +16,6 @@ import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
-import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +41,7 @@ import org.jellyfin.mobile.sessionbrowser.page.RootLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.SearchLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.SuggestedLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.UserViewLibraryPage
+import org.jellyfin.mobile.ui.content.ImageProvider
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.universalAudioApi
@@ -49,14 +49,23 @@ import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
 import org.jellyfin.sdk.model.extensions.ticks
+import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import timber.log.Timber
+
+private fun ApiClient.getResumeCardArtwork(artwork: Uri): Uri? {
+    if (artwork.scheme != "http" && artwork.scheme != "https") return artwork
+    // Only convert this server's /Items/{id}/Images/Primary URLs.
+    val id = artwork.pathSegments.asReversed().getOrNull(2)?.toUUIDOrNull() ?: return null
+    val tag = artwork.getQueryParameter("tag")
+    val url = imageApi.getItemImageUrl(itemId = id, imageType = ImageType.PRIMARY, tag = tag)
+    return if (artwork.toString() == url) ImageProvider.buildItemUri(id, ImageType.PRIMARY, tag) else null
+}
 
 @Suppress("InjectDispatcher")
 class SessionBrowserCallback(
     private val context: Context,
     private val api: ApiClient,
     private val history: PlaybackHistory,
-    private val onResumeItem: (MediaItem) -> Unit,
 ) : MediaLibrarySession.Callback {
     companion object {
         const val MAX_PAGE_SIZE = 250
@@ -322,12 +331,11 @@ class SessionBrowserCallback(
     ): ListenableFuture<List<MediaItem>> = CoroutineScope(Dispatchers.IO).future {
         Timber.d("onAddMediaItems $mediaSession $controller $mediaItems")
 
-        mediaItems.mapNotNull(::resolveMediaItem)
+        mediaItems.mapNotNull { resolveMediaItem(it, resuming = false) }
     }
 
-    private fun resolveMediaItem(item: MediaItem): MediaItem? {
-        val libraryMediaId = runCatching { Json.decodeFromString<LibraryMediaId>(item.mediaId) }.getOrNull()
-        if (libraryMediaId !is LibraryMediaId.Item) return null
+    private fun resolveMediaItem(item: MediaItem, resuming: Boolean): MediaItem? {
+        val libraryMediaId = item.mediaId.toLibraryItemId() ?: return null
 
         val playbackUri = api.universalAudioApi.getUniversalAudioStreamUrl(
             itemId = libraryMediaId.itemId,
@@ -355,7 +363,7 @@ class SessionBrowserCallback(
         val artwork = metadata.artworkUri
             ?: api.imageApi.getItemImageUrl(itemId = libraryMediaId.itemId, imageType = ImageType.PRIMARY).toUri()
         return item.buildUpon()
-            .setTag(history.account)
+            .setTag(PlaybackTag(history.account, resuming))
             .setMediaMetadata(metadata.buildUpon().setArtworkUri(artwork).build())
             .setUri(playbackUri + "&ApiKey=${api.accessToken}")
             .build()
@@ -365,11 +373,9 @@ class SessionBrowserCallback(
         mediaSession: MediaSession,
         controller: MediaSession.ControllerInfo,
         isForPlayback: Boolean,
-    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-        val queue = history.resume(isForPlayback, ::resolveMediaItem)
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = CoroutineScope(Dispatchers.Main.immediate).future {
+        history.resume(isForPlayback, api::getResumeCardArtwork, ::resolveMediaItem)
             ?: MediaSession.MediaItemsWithStartPosition(emptyList(), C.INDEX_UNSET, C.TIME_UNSET)
-        if (isForPlayback) queue.mediaItems.getOrNull(queue.startIndex)?.let(onResumeItem)
-        return Futures.immediateFuture(queue)
     }
 
     override fun onSetMediaItems(
