@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -40,17 +41,31 @@ import org.jellyfin.mobile.sessionbrowser.page.RootLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.SearchLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.SuggestedLibraryPage
 import org.jellyfin.mobile.sessionbrowser.page.UserViewLibraryPage
+import org.jellyfin.mobile.ui.content.ImageProvider
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.universalAudioApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
 import org.jellyfin.sdk.model.extensions.ticks
+import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import timber.log.Timber
+
+private fun ApiClient.getResumeCardArtwork(artwork: Uri): Uri? {
+    if (artwork.scheme != "http" && artwork.scheme != "https") return artwork
+    // Only convert this server's /Items/{id}/Images/Primary URLs.
+    val id = artwork.pathSegments.asReversed().getOrNull(2)?.toUUIDOrNull() ?: return null
+    val tag = artwork.getQueryParameter("tag")
+    val url = imageApi.getItemImageUrl(itemId = id, imageType = ImageType.PRIMARY, tag = tag)
+    return if (artwork.toString() == url) ImageProvider.buildItemUri(id, ImageType.PRIMARY, tag) else null
+}
 
 @Suppress("InjectDispatcher")
 class SessionBrowserCallback(
     private val context: Context,
     private val api: ApiClient,
+    private val history: PlaybackHistory,
 ) : MediaLibrarySession.Callback {
     companion object {
         const val MAX_PAGE_SIZE = 250
@@ -316,36 +331,51 @@ class SessionBrowserCallback(
     ): ListenableFuture<List<MediaItem>> = CoroutineScope(Dispatchers.IO).future {
         Timber.d("onAddMediaItems $mediaSession $controller $mediaItems")
 
-        mediaItems.mapNotNull {
-            val libraryMediaId = runCatching { Json.decodeFromString<LibraryMediaId>(it.mediaId) }.getOrNull()
-            if (libraryMediaId !is LibraryMediaId.Item) return@mapNotNull null
+        mediaItems.mapNotNull { resolveMediaItem(it, resuming = false) }
+    }
 
-            val playbackUri = api.universalAudioApi.getUniversalAudioStreamUrl(
-                itemId = libraryMediaId.itemId,
-                deviceId = api.deviceInfo.id,
-                maxStreamingBitrate = 140000000,
-                container = listOf(
-                    "opus",
-                    "mp3|mp3",
-                    "aac",
-                    "m4a",
-                    "m4b|aac",
-                    "flac",
-                    "webma",
-                    "webm",
-                    "wav",
-                    "ogg",
-                ),
-                transcodingProtocol = MediaStreamProtocol.HLS,
-                transcodingContainer = "ts",
-                audioCodec = "aac",
-                enableRemoteMedia = true,
-            )
+    private fun resolveMediaItem(item: MediaItem, resuming: Boolean): MediaItem? {
+        val libraryMediaId = item.mediaId.toLibraryItemId() ?: return null
 
-            it.buildUpon().apply {
-                setUri(playbackUri + "&ApiKey=${api.accessToken}")
-            }.build()
-        }
+        val playbackUri = api.universalAudioApi.getUniversalAudioStreamUrl(
+            itemId = libraryMediaId.itemId,
+            deviceId = api.deviceInfo.id,
+            maxStreamingBitrate = 140000000,
+            container = listOf(
+                "opus",
+                "mp3|mp3",
+                "aac",
+                "m4a",
+                "m4b|aac",
+                "flac",
+                "webma",
+                "webm",
+                "wav",
+                "ogg",
+            ),
+            transcodingProtocol = MediaStreamProtocol.HLS,
+            transcodingContainer = "ts",
+            audioCodec = "aac",
+            enableRemoteMedia = true,
+        )
+
+        val metadata = item.mediaMetadata
+        val artwork = metadata.artworkUri
+            ?: api.imageApi.getItemImageUrl(itemId = libraryMediaId.itemId, imageType = ImageType.PRIMARY).toUri()
+        return item.buildUpon()
+            .setTag(PlaybackTag(history.account, resuming))
+            .setMediaMetadata(metadata.buildUpon().setArtworkUri(artwork).build())
+            .setUri(playbackUri + "&ApiKey=${api.accessToken}")
+            .build()
+    }
+
+    override fun onPlaybackResumption(
+        mediaSession: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        isForPlayback: Boolean,
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = CoroutineScope(Dispatchers.Main.immediate).future {
+        history.resume(isForPlayback, api::getResumeCardArtwork, ::resolveMediaItem)
+            ?: MediaSession.MediaItemsWithStartPosition(emptyList(), C.INDEX_UNSET, C.TIME_UNSET)
     }
 
     override fun onSetMediaItems(
