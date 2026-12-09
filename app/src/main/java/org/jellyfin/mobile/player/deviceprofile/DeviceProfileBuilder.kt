@@ -189,14 +189,28 @@ class DeviceProfileBuilder(
             container = container,
             codec = videoCodec,
             applyConditions = listOf(),
-            conditions = listOf(
-                ProfileCondition(
-                    condition = ProfileConditionType.EQUALS_ANY,
-                    property = ProfileConditionValue.VIDEO_PROFILE,
-                    value = profilesSet.joinToString("|"),
-                    isRequired = false,
-                ),
-            ),
+            conditions = buildList {
+                add(
+                    ProfileCondition(
+                        condition = ProfileConditionType.EQUALS_ANY,
+                        property = ProfileConditionValue.VIDEO_PROFILE,
+                        value = profilesSet.joinToString("|"),
+                        isRequired = false,
+                    ),
+                )
+                // Many Android decoders stall on interlaced H.264 (e.g. 1080i broadcast TV),
+                // let the server deinterlace it instead
+                if (videoCodec == "h264") {
+                    add(
+                        ProfileCondition(
+                            condition = ProfileConditionType.NOT_EQUALS,
+                            property = ProfileConditionValue.IS_INTERLACED,
+                            value = "true",
+                            isRequired = false,
+                        ),
+                    )
+                }
+            },
         )
     }
 
