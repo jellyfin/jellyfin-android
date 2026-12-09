@@ -361,7 +361,7 @@ class QueueManager(
                     MediaProtocol.HTTP -> {
                         val url = requireNotNull(sourceInfo.path)
 
-                        url to MimeTypes.APPLICATION_M3U8
+                        url to httpMediaSourceMimeType(url, sourceInfo.container)
                     }
                     else -> throw IllegalArgumentException("Unsupported protocol ${sourceInfo.protocol}")
                 }
