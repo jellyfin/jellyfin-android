@@ -1,6 +1,5 @@
 package org.jellyfin.mobile.utils
 
-import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.NotificationChannel
@@ -72,12 +71,8 @@ suspend fun MainActivity.requestDownload(itemIds: Collection<UUID>) {
 
     // Request permissions to send notifications about download progress
     suspendCancellableCoroutine { continuation ->
-        requestPermission("android.permission.POST_NOTIFICATIONS") { permissionsMap ->
-            if (permissionsMap[Manifest.permission.POST_NOTIFICATIONS] == PackageManager.PERMISSION_GRANTED) {
-                continuation.resume(true)
-            } else {
-                continuation.cancel(null)
-            }
+        requestPermission("android.permission.POST_NOTIFICATIONS") {
+            continuation.resume(true)
         }
     }
 
