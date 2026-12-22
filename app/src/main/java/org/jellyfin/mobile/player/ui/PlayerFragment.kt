@@ -111,6 +111,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             val isPlaying = viewModel.playerOrNull?.isPlaying == true
             requireActivity().window.keepScreenOn = isPlaying
             loadingIndicator.isVisible = playerState == Player.STATE_BUFFERING
+            updatePictureInPictureParams()
         }
         viewModel.decoderType.observe(this) { type ->
             playerMenus?.updatedSelectedDecoder(type)
@@ -204,6 +205,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Handle toolbar back button
         toolbar.setNavigationOnClickListener { parentFragmentManager.popBackStack() }
+
+        // Keep the PiP source rect in sync with the video position
+        val contentFrame: View = playerView.findViewById(Media3R.id.exo_content_frame)
+        contentFrame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updatePictureInPictureParams()
+        }
 
         // Create playback menus
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
@@ -376,35 +383,49 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     fun onUserLeaveHint() {
+        // Android 12+ enters PiP automatically, see setAutoEnterEnabled
+        if (AndroidVersion.isAtLeastS) return
+
         if (AndroidVersion.isAtLeastN && viewModel.playerOrNull != null) {
             requireActivity().enterPictureInPicture()
         }
     }
 
-    @Suppress("NestedBlockDepth")
     @RequiresApi(Build.VERSION_CODES.N)
     private fun Activity.enterPictureInPicture() {
         if (AndroidVersion.isAtLeastO) {
-            val params = PictureInPictureParams.Builder().apply {
-                val aspectRational = currentVideoStream?.aspectRational?.let { aspectRational ->
-                    when {
-                        aspectRational < PIP_MIN_RATIONAL -> PIP_MIN_RATIONAL
-                        aspectRational > PIP_MAX_RATIONAL -> PIP_MAX_RATIONAL
-                        else -> aspectRational
-                    }
-                }
-                setAspectRatio(aspectRational)
-                val contentFrame: View = playerView.findViewById(Media3R.id.exo_content_frame)
-                val contentRect = with(contentFrame) {
-                    val (x, y) = intArrayOf(0, 0).also(::getLocationInWindow)
-                    Rect(x, y, x + width, y + height)
-                }
-                setSourceRectHint(contentRect)
-            }.build()
-            enterPictureInPictureMode(params)
+            enterPictureInPictureMode(buildPictureInPictureParams())
         } else {
             @Suppress("DEPRECATION")
             enterPictureInPictureMode()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun buildPictureInPictureParams() = PictureInPictureParams.Builder().apply {
+        val aspectRational = currentVideoStream?.aspectRational?.let { aspectRational ->
+            when {
+                aspectRational < PIP_MIN_RATIONAL -> PIP_MIN_RATIONAL
+                aspectRational > PIP_MAX_RATIONAL -> PIP_MAX_RATIONAL
+                else -> aspectRational
+            }
+        }
+        setAspectRatio(aspectRational)
+        val contentFrame: View = playerView.findViewById(Media3R.id.exo_content_frame)
+        val contentRect = with(contentFrame) {
+            val (x, y) = intArrayOf(0, 0).also(::getLocationInWindow)
+            Rect(x, y, x + width, y + height)
+        }
+        setSourceRectHint(contentRect)
+        if (AndroidVersion.isAtLeastS) {
+            setAutoEnterEnabled(viewModel.playerOrNull?.playWhenReady == true)
+        }
+    }.build()
+
+    private fun updatePictureInPictureParams() {
+        // The source rect must not change while in PiP, it's used for the exit animation
+        if (AndroidVersion.isAtLeastS && !requireActivity().isInPictureInPictureMode) {
+            requireActivity().setPictureInPictureParams(buildPictureInPictureParams())
         }
     }
 
@@ -433,6 +454,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Auto-enter applies to the whole activity, disable it when leaving the player
+        if (AndroidVersion.isAtLeastS) {
+            val params = PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()
+            requireActivity().setPictureInPictureParams(params)
+        }
+
         // Detach player from PlayerView
         playerView.player = null
 
