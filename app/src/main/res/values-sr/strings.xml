@@ -151,8 +151,28 @@
     <string name="download_progress">%1$d%%</string>
     <string name="download_remove_keep_local">Задржи локалне датотеке</string>
     <plurals name="download_remove_description">
-        <item quantity="one">Да ли желите да уклоните %1$s из својих преузимања?</item>
-        <item quantity="few"/>
-        <item quantity="other"/>
+        <item quantity="one">Да ли желите да уклоните „%2$s“ из својих преузимања?</item>
+        <item quantity="few">Да ли желите да уклоните %1$d преузимања?</item>
+        <item quantity="other">Да ли желите да уклоните %1$d преузимања?</item>
     </plurals>
+    <string name="pref_exoplayer_allow_horizontal_gesture">Хоризонтални покрети</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Дозволи хоризонталне покрете за премотавање видеа</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Користи експериментално приказивање титлова на уређају, можда неће увек радити</string>
+    <string name="downloads_empty">Још нема преузимања</string>
+    <string name="downloads_empty_description">Можете да преузмете филмове и серије и гледате их без интернет везе. Потражите иконицу за преузимање на страници са детаљима ставке.</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Уклони преузимање</item>
+        <item quantity="few">Уклони преузимања</item>
+        <item quantity="other">Уклони преузимања</item>
+    </plurals>
+    <string name="download_settings_dialog_title">Изаберите локацију за преузимања</string>
+    <string name="download_settings_dialog_message">Изаберите где ће се чувати преузети садржај. Преузимања подразумевано користе само WiFi.</string>
+    <string name="select_folder">Изабери фасциклу</string>
+    <string name="select_all">Изабери све</string>
+    <string name="deselect_all">Поништи избор</string>
+    <string name="selected_count">Изабрано: %1$d</string>
+    <string name="download_location_not_set">Нема локације за преузимања</string>
+    <string name="download_location_not_set_description">Да бисте преузимали садржај, изаберите фасциклу у којој ће се датотеке чувати.</string>
+    <string name="download_location_inaccessible">Локација за преузимања није доступна</string>
+    <string name="download_location_inaccessible_description">Изабрана локација за преузимања више није доступна. Изаберите другу фасциклу да бисте наставили преузимања.</string>
 </resources>
