@@ -64,6 +64,7 @@ class ExternalPlayer(
             Constants.MX_PLAYER_RESULT_ACTION -> handleMXPlayer(resultCode, intent)
             Constants.VLC_PLAYER_RESULT_ACTION -> handleVLCPlayer(resultCode, intent)
             Constants.MPVKT_PLAYER_RESULT_ACTION -> handleMPVKTPlayer(resultCode, intent)
+            Constants.REX_PLAYER_RESULT_ACTION -> handleMPVKTPlayer(resultCode, intent)
             else -> {
                 if (action != null && resultCode != Activity.RESULT_CANCELED) {
                     Timber.d("Unknown action $action [resultCode=$resultCode]")
