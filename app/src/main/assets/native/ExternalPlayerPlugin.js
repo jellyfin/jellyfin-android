@@ -51,6 +51,9 @@ export class ExternalPlayerPlugin {
         const playOptions = options.item.playOptions;
         playOptions.ids = options.item ? [options.item.Id] : [];
         this._externalPlayer.initPlayer(JSON.stringify(playOptions));
+        // Progress requests can stall while the app is in the background, which blocks the stop report.
+        // The timer is started by the playback manager after this function returns.
+        setTimeout(() => clearInterval(this._progressInterval));
     }
 
     setSubtitleStreamIndex(index) { }
