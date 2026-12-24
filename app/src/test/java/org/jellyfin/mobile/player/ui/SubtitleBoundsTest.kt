@@ -51,6 +51,13 @@ class SubtitleBoundsTest {
     }
 
     @Test
+    fun movingTheMiddleRowAlsoMovesTheTopRow() {
+        val rows = Array(3) { AssTex(0, 3 + it * 10, 100, 9, 0) }
+        val bounds = subtitleBounds(rows, Rect(0f, 0f, 100f, 30f))
+        assertEquals(listOf(1f, 11f, 21f), bounds.map { it.top })
+    }
+
+    @Test
     fun dialogueDoesNotMoveASignOutsideBothRowsPaths() {
         val bottom = AssTex(100, 1220, 500, 60, 0)
         val upper = AssTex(500, 1115, 1300, 50, 0)

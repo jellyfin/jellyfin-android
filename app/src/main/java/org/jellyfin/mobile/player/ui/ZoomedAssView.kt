@@ -18,7 +18,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Collections
 import java.util.concurrent.TimeUnit
 
 @SuppressLint("ViewConstructor") // The overlay supplies the viewport and ASS handler.
@@ -30,9 +29,8 @@ internal class ZoomedAssView(
     private val destination = RectF()
     private val timestamps = Channel<Long>(Channel.CONFLATED)
     private var job: Job? = null
-    private var images: Array<AssTex>? = null
-    private var bounds = emptyList<Rect>()
-    private val resize = OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBounds() }
+    private var frame: SubtitleFrame? = null
+    private val resize = OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> requestRender(ass.videoTime) }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -58,16 +56,24 @@ internal class ZoomedAssView(
                 val track = ass.track
                 if (track == null || frameWidth == 0 || frameHeight == 0) continue
                 val video = ass.videoSize
-                val frame = withContext(Dispatchers.Default) {
+                val visible = visibleArea()
+                val previous = frame
+                val next = withContext(Dispatchers.Default) {
                     val render = renderer.value
                     render.setTrack(track)
                     render.setStorageSize(video.width, video.height)
                     render.setFrameSize(frameWidth, frameHeight)
-                    render.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
+                    val rendered = render.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
+                    val parts = if (rendered?.changed == 0) previous?.images else rendered?.images
+                    when {
+                        parts == null -> null
+                        previous?.images === parts && previous.viewport == visible -> previous
+                        else -> SubtitleFrame(parts, visible)
+                    }
                 }
-                if (frame?.changed != 0 && images !== frame?.images) {
-                    images = frame?.images
-                    updateBounds()
+                if (next !== previous) {
+                    frame = next
+                    invalidate()
                 }
             }
         } finally {
@@ -77,32 +83,27 @@ internal class ZoomedAssView(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        updateBounds()
-        timestamps.trySend(ass.videoTime)
+        requestRender(ass.videoTime)
     }
 
     override fun onDetachedFromWindow() {
         viewport.removeOnLayoutChangeListener(resize)
         job?.cancel()
-        images = null
-        bounds = emptyList()
+        frame = null
         super.onDetachedFromWindow()
     }
 
-    private fun updateBounds() {
+    private fun visibleArea(): Rect {
         val left = (width - viewport.width) / 2f
         val top = (height - viewport.height) / 2f
-        bounds = images?.let {
-            subtitleBounds(it, Rect(left, top, left + viewport.width, top + viewport.height))
-        }.orEmpty()
-        invalidate()
+        return Rect(left, top, left + viewport.width, top + viewport.height)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val parts = images ?: return
-        parts.forEachIndexed { index, part ->
+        val current = frame ?: return
+        current.images.forEachIndexed { index, part ->
             val bitmap = part.bitmap ?: return@forEachIndexed
-            val target = bounds[index]
+            val target = current.bounds[index]
             destination.set(target.left, target.top, target.right, target.bottom)
             // libass stores RGBA with inverted alpha. Paint expects ARGB.
             paint.color = part.color.rotateRight(Byte.SIZE_BITS) xor Color.BLACK
@@ -111,38 +112,63 @@ internal class ZoomedAssView(
     }
 }
 
+private class SubtitleFrame(val images: Array<AssTex>, val viewport: Rect) {
+    val bounds = subtitleBounds(images, viewport)
+}
+
 internal fun subtitleBounds(parts: Array<AssTex>, viewport: Rect): List<Rect> {
     val layers = parts.map { Rect(it.x.toFloat(), it.y.toFloat(), (it.x + it.w).toFloat(), (it.y + it.h).toFloat()) }
     if (layers.all { viewport.contains(it) }) return layers
-    val indices = layers.indices.filterNot { layers[it].isEmpty }
-    val groups = layers.indices.toMutableList()
-    val result = layers.toMutableList()
-    val paths = layers.toMutableList()
-
+    val layout = layers.map { SubtitleLayer(it, viewport) }
+    val active = layout.filterNot { it.original.isEmpty }.toTypedArray()
     do {
-        for (members in indices.groupBy { groups[it] }.values) {
-            val bounds = members.map { layers[it] }.reduce(Rect::union)
-            if (viewport.contains(bounds)) continue
-            val target = bounds.fitInside(viewport)
-            val scale = target.width / bounds.width
-            for (index in members) {
-                val layer = layers[index]
-                result[index] = Rect(target.topLeft + (layer.topLeft - bounds.topLeft) * scale, layer.size * scale)
-                paths[index] = layer.union(result[index])
-            }
-        }
-    } while (mergeOverlappingLayers(indices, paths, groups))
-    return result
+        for (layer in active) layer.place()
+    } while (mergeOverlappingLayers(active))
+    return layout.map { it.bounds }
 }
 
-// Merge all intersecting paths before moving any layer so drawing order cannot affect placement.
-private fun mergeOverlappingLayers(indices: List<Int>, paths: List<Rect>, groups: MutableList<Int>): Boolean {
+private class SubtitleLayer(val original: Rect, viewport: Rect) {
+    var group = LayerGroup(original, viewport)
+    var bounds = original
+    var path = original
+    var pathChanged = true
+
+    fun place() {
+        bounds = group.place(original)
+        val movement = original.union(bounds)
+        pathChanged = pathChanged || path != movement
+        path = movement
+    }
+}
+
+private class LayerGroup(private val bounds: Rect, private val viewport: Rect) {
+    private val target = if (bounds.isEmpty || viewport.contains(bounds)) bounds else bounds.fitInside(viewport)
+    private val scale = if (bounds.isEmpty) 1f else target.width / bounds.width
+    private val offset = target.topLeft - bounds.topLeft
+
+    fun mergeWith(other: LayerGroup, layers: Array<SubtitleLayer>) {
+        val combined = LayerGroup(bounds.union(other.bounds), viewport)
+        for (part in layers) {
+            if (part.group === this || part.group === other) part.group = combined
+        }
+    }
+
+    fun place(layer: Rect): Rect {
+        if (target == bounds) return layer
+        if (scale == 1f) return layer.translate(offset)
+        return Rect(target.topLeft + (layer.topLeft - bounds.topLeft) * scale, layer.size * scale)
+    }
+}
+
+// Merge intersecting paths in batches so drawing order cannot affect placement.
+private fun mergeOverlappingLayers(layers: Array<SubtitleLayer>): Boolean {
     var merged = false
-    for ((position, i) in indices.withIndex()) {
-        for (previous in 0 until position) {
-            val j = indices[previous]
-            if (groups[i] == groups[j] || !paths[i].overlaps(paths[j])) continue
-            Collections.replaceAll(groups, groups[i], groups[j])
+    for (layer in layers) {
+        if (!layer.pathChanged) continue
+        layer.pathChanged = false
+        for (other in layers) {
+            if (layer.group === other.group || !layer.path.overlaps(other.path)) continue
+            layer.group.mergeWith(other.group, layers)
             merged = true
         }
     }
