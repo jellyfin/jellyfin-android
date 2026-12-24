@@ -4,102 +4,160 @@ import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.view.View
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import io.github.peerless2012.ass.AssTex
 import io.github.peerless2012.ass.AssTexType
 import io.github.peerless2012.ass.media.AssHandler
+import io.github.peerless2012.ass.media.widget.AssSubtitleRender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
-@SuppressLint("ViewConstructor") // Only PlayerZoomController creates this view with the active player and ASS handler.
-internal class ZoomedAssView(private val viewport: View, private val ass: AssHandler) : View(viewport.context) {
-    private val paint = Paint()
-    private val time = MutableStateFlow(-1L)
+@SuppressLint("ViewConstructor") // The overlay supplies the viewport and ASS handler.
+internal class ZoomedAssView(
+    private val viewport: View,
+    private val ass: AssHandler,
+) : View(viewport.context), AssSubtitleRender {
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val destination = RectF()
+    private val timestamps = Channel<Long>(Channel.CONFLATED)
     private var job: Job? = null
     private var images: Array<AssTex>? = null
+    private var bounds = emptyList<Rect>()
+    private val resize = OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBounds() }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        time.value = ass.videoTime
-        ass.videoTimeCallback = { time.value = it }
-        job = CoroutineScope(Dispatchers.Main.immediate).launch {
-            time.collect { us ->
-                val frame = ass.render?.let { renderer ->
+        viewport.addOnLayoutChangeListener(resize)
+        timestamps.trySend(ass.videoTime)
+        job = CoroutineScope(Dispatchers.Main.immediate).launch { renderSubtitles() }
+    }
+
+    override fun requestRender(timestampNanos: Long) {
+        // Despite the parameter name, AssHandler sends microseconds.
+        timestamps.trySend(timestampNanos)
+    }
+
+    private suspend fun renderSubtitles() {
+        // OpenGL can consume libass's change flag before the zoomed view draws its first frame.
+        val renderer = lazy {
+            ass.ass.createRender().apply { setCacheLimit(ass.config.glyphSize, ass.config.cacheSize) }
+        }
+        try {
+            for (us in timestamps) {
+                val frameWidth = width
+                val frameHeight = height
+                if (frameWidth == 0 || frameHeight == 0) continue
+                val video = ass.videoSize
+                val frame = ass.track?.let { track ->
                     withContext(Dispatchers.Default) {
-                        renderer.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
+                        val render = renderer.value
+                        render.setTrack(track)
+                        render.setStorageSize(video.width, video.height)
+                        render.setFrameSize(frameWidth, frameHeight)
+                        render.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
                     }
                 }
-                if (frame == null && images == null) return@collect
-                if (frame?.changed == 0 && images != null) return@collect
-                images = frame?.images
-                invalidate()
+                if (frame?.changed != 0 && images !== frame?.images) {
+                    images = frame?.images
+                    updateBounds()
+                }
             }
+        } finally {
+            if (renderer.isInitialized()) renderer.value.release()
         }
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        updateBounds()
+        timestamps.trySend(ass.videoTime)
+    }
+
     override fun onDetachedFromWindow() {
-        ass.videoTimeCallback = null
+        viewport.removeOnLayoutChangeListener(resize)
         job?.cancel()
+        images = null
+        bounds = emptyList()
         super.onDetachedFromWindow()
+    }
+
+    private fun updateBounds() {
+        val left = (width - viewport.width) / 2f
+        val top = (height - viewport.height) / 2f
+        bounds = images?.let {
+            subtitleBounds(it, Rect(left, top, left + viewport.width, top + viewport.height))
+        }.orEmpty()
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         val parts = images ?: return
-        val left = (width - viewport.width) / 2
-        val top = (height - viewport.height) / 2
-        // libass draws the outline, shadow and fill separately. Move cropped layers together.
-        val dx = subtitleOffsets(parts, left, left + viewport.width, horizontal = true)
-        val dy = subtitleOffsets(parts, top, top + viewport.height, horizontal = false)
         parts.forEachIndexed { index, part ->
             val bitmap = part.bitmap ?: return@forEachIndexed
+            val target = bounds[index]
+            destination.set(target.left, target.top, target.right, target.bottom)
             // libass stores RGBA with inverted alpha. Paint expects ARGB.
             paint.color = part.color.rotateRight(Byte.SIZE_BITS) xor Color.BLACK
-            canvas.drawBitmap(bitmap, (part.x + dx[index]).toFloat(), (part.y + dy[index]).toFloat(), paint)
+            canvas.drawBitmap(bitmap, null, destination, paint)
         }
     }
 }
 
-internal fun subtitleOffsets(parts: Array<AssTex>, start: Int, end: Int, horizontal: Boolean): IntArray {
-    val result = IntArray(parts.size)
-    fun position(p: AssTex) = if (horizontal) p.x else p.y
-    fun size(p: AssTex) = if (horizontal) p.w else p.h
+internal fun subtitleBounds(parts: Array<AssTex>, viewport: Rect): List<Rect> {
+    val layers = parts.map { Rect(it.x.toFloat(), it.y.toFloat(), (it.x + it.w).toFloat(), (it.y + it.h).toFloat()) }
+    if (layers.all { viewport.contains(it) }) return layers
+    val movement = layers.map { layer ->
+        if (layer.isEmpty || viewport.contains(layer)) layer else layer.union(layer.fitInside(viewport))
+    }
+    val result = layers.toMutableList()
+    val remaining = layers.indices.filterTo(mutableSetOf()) { !layers[it].isEmpty }
 
-    fun shiftFromEdge(direction: Int, distance: (AssTex) -> Int) {
-        if (parts.none { distance(it) < 0 }) return
-        val moved = mutableListOf<Int>()
-        var edge = 0
-        for (i in parts.indices.sortedBy { distance(parts[it]) }) {
-            val gap = distance(parts[i])
-            if (gap >= edge) break
-            var shift = -gap
-            for (j in moved) {
-                val previous = direction * result[j]
-                val movedEnd = distance(parts[j]) + size(parts[j]) + previous
-                if (gap < movedEnd && overlaps(parts[i], parts[j], horizontal)) {
-                    shift = maxOf(shift, previous)
-                }
-            }
-            if (shift > 0) {
-                result[i] = direction * shift
-                moved.add(i)
-                edge = maxOf(edge, gap + size(parts[i]) + shift)
-            }
+    // Move the fill, outline and shadow together, including any layers they would cover.
+    while (remaining.isNotEmpty()) {
+        val first = remaining.firstOrNull { !viewport.contains(layers[it]) } ?: break
+        val group = mutableListOf(first)
+        remaining.remove(first)
+        var bounds = layers[first]
+        var target = bounds.fitInside(viewport)
+        while (true) {
+            val area = bounds.union(target)
+            val next = remaining.firstOrNull { area.overlaps(movement[it]) } ?: break
+            group.add(next)
+            remaining.remove(next)
+            bounds = bounds.union(layers[next])
+            target = bounds.fitInside(viewport)
+        }
+        val scale = target.width / bounds.width
+        for (index in group) {
+            val layer = layers[index]
+            result[index] = Rect(target.topLeft + (layer.topLeft - bounds.topLeft) * scale, layer.size * scale)
         }
     }
-
-    shiftFromEdge(1) { position(it) - start }
-    shiftFromEdge(-1) { end - position(it) - size(it) }
     return result
 }
 
-// A vertical shift can only push layers that share horizontal space, and vice versa.
-private fun overlaps(a: AssTex, b: AssTex, horizontal: Boolean) = if (horizontal) {
-    a.y < b.y + b.h && b.y < a.y + a.h
-} else {
-    a.x < b.x + b.w && b.x < a.x + a.w
+private fun Rect.contains(other: Rect) =
+    left <= other.left && top <= other.top && right >= other.right && bottom >= other.bottom
+
+private fun Rect.union(other: Rect) = Rect(
+    minOf(left, other.left),
+    minOf(top, other.top),
+    maxOf(right, other.right),
+    maxOf(bottom, other.bottom),
+)
+
+private fun Rect.fitInside(viewport: Rect): Rect {
+    val scale = minOf(1f, viewport.width / width, viewport.height / height)
+    val size = size * scale
+    val x = (center.x - size.width / 2).coerceIn(viewport.left, maxOf(viewport.left, viewport.right - size.width))
+    val y = (center.y - size.height / 2).coerceIn(viewport.top, maxOf(viewport.top, viewport.bottom - size.height))
+    return Rect(Offset(x, y), size)
 }

@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
 import androidx.core.view.postDelayed
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
@@ -23,7 +24,6 @@ import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.brightness
 import org.jellyfin.mobile.utils.dip
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import org.koin.core.component.inject
 import java.util.Locale
 import kotlin.math.abs
@@ -36,10 +36,6 @@ class PlayerGestureHelper(
     private val appPreferences: AppPreferences by inject()
     private val audioManager: AudioManager by lazy { fragment.requireActivity().getSystemService()!! }
     private val playerView: PlayerView by playerBinding::playerView
-    private val zoomController = PlayerZoomController(
-        playerView,
-        if (appPreferences.exoPlayerDirectPlayAss) get() else null,
-    )
     private val gestureIndicatorOverlayLayout: LinearLayout by playerBinding::gestureOverlayLayout
     private val gestureIndicatorOverlayImage: ImageView by playerBinding::gestureOverlayImage
     private val gestureIndicatorOverlayProgress: ProgressBar by playerBinding::gestureOverlayProgress
@@ -386,7 +382,7 @@ class PlayerGestureHelper(
                 val scaleFactor = detector.scaleFactor
                 if (abs(scaleFactor - Constants.ZOOM_SCALE_BASE) > Constants.ZOOM_SCALE_THRESHOLD) {
                     isZoomEnabled = scaleFactor > 1
-                    zoomController.setZoomEnabled(isZoomEnabled)
+                    updateZoomMode(isZoomEnabled)
                 }
                 return true
             }
@@ -448,7 +444,11 @@ class PlayerGestureHelper(
     }
 
     fun handleConfiguration(newConfig: Configuration) {
-        zoomController.setZoomEnabled(fragment.isLandscape(newConfig) && isZoomEnabled)
+        updateZoomMode(fragment.isLandscape(newConfig) && isZoomEnabled)
+    }
+
+    private fun updateZoomMode(enabled: Boolean) {
+        playerView.resizeMode = if (enabled) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
 
     /**
