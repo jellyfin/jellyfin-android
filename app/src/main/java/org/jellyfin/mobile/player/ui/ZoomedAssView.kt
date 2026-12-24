@@ -2,6 +2,7 @@ package org.jellyfin.mobile.player.ui
 
 import android.annotation.SuppressLint
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.View
 import io.github.peerless2012.ass.AssTex
 import io.github.peerless2012.ass.AssTexType
@@ -16,6 +17,7 @@ import java.util.concurrent.TimeUnit
 
 @SuppressLint("ViewConstructor") // Only PlayerZoomController creates this view with the active player and ASS handler.
 internal class ZoomedAssView(private val viewport: View, private val ass: AssHandler) : View(viewport.context) {
+    private val paint = Paint()
     private val time = MutableStateFlow(-1L)
     private var job: Job? = null
     private var images: Array<AssTex>? = null
@@ -28,7 +30,7 @@ internal class ZoomedAssView(private val viewport: View, private val ass: AssHan
             time.collect { us ->
                 val frame = ass.render?.let { renderer ->
                     withContext(Dispatchers.Default) {
-                        renderer.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_RGBA)
+                        renderer.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
                     }
                 }
                 if (frame == null && images == null) return@collect
@@ -54,7 +56,9 @@ internal class ZoomedAssView(private val viewport: View, private val ass: AssHan
         val dy = subtitleOffsets(parts, top, top + viewport.height, horizontal = false)
         parts.forEachIndexed { index, part ->
             val bitmap = part.bitmap ?: return@forEachIndexed
-            canvas.drawBitmap(bitmap, (part.x + dx[index]).toFloat(), (part.y + dy[index]).toFloat(), null)
+            // libass stores RGBA with inverted alpha. Paint expects ARGB.
+            paint.color = (part.color ushr 8) or (part.color.inv() shl 24)
+            canvas.drawBitmap(bitmap, (part.x + dx[index]).toFloat(), (part.y + dy[index]).toFloat(), paint)
         }
     }
 }
