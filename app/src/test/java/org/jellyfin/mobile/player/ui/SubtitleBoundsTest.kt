@@ -49,4 +49,26 @@ class SubtitleBoundsTest {
         val bounds = subtitleBounds(arrayOf(first, second), Rect(0f, 135f, 2400f, 1215f))
         assertEquals(listOf(1115f, 1175f), bounds.map { it.top })
     }
+
+    @Test
+    fun dialogueDoesNotMoveASignOutsideBothRowsPaths() {
+        val bottom = AssTex(100, 1220, 500, 60, 0)
+        val upper = AssTex(500, 1115, 1300, 50, 0)
+        val sign = AssTex(1500, 1180, 200, 30, 0)
+        val bounds = subtitleBounds(arrayOf(bottom, upper, sign), Rect(0f, 135f, 2400f, 1215f))
+        assertEquals(1155f, bounds[0].top)
+        assertEquals(1050f, bounds[1].top)
+        assertEquals(1180f, bounds[2].top)
+    }
+
+    @Test
+    fun reorderingNonOverlappingSubtitlesDoesNotMoveThem() {
+        val left = AssTex(100, 1160, 300, 80, 0)
+        val right = AssTex(600, 1150, 400, 100, 0)
+        val upper = AssTex(300, 1060, 400, 70, 0)
+        val viewport = Rect(0f, 135f, 2400f, 1215f)
+        val leftFirst = subtitleBounds(arrayOf(left, right, upper), viewport)
+        val rightFirst = subtitleBounds(arrayOf(right, left, upper), viewport)
+        assertEquals(leftFirst, listOf(rightFirst[1], rightFirst[0], rightFirst[2]))
+    }
 }

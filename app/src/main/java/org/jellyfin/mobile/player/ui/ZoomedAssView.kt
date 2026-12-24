@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Collections
 import java.util.concurrent.TimeUnit
 
 @SuppressLint("ViewConstructor") // The overlay supplies the viewport and ASS handler.
@@ -54,16 +55,15 @@ internal class ZoomedAssView(
             for (us in timestamps) {
                 val frameWidth = width
                 val frameHeight = height
-                if (frameWidth == 0 || frameHeight == 0) continue
+                val track = ass.track
+                if (track == null || frameWidth == 0 || frameHeight == 0) continue
                 val video = ass.videoSize
-                val frame = ass.track?.let { track ->
-                    withContext(Dispatchers.Default) {
-                        val render = renderer.value
-                        render.setTrack(track)
-                        render.setStorageSize(video.width, video.height)
-                        render.setFrameSize(frameWidth, frameHeight)
-                        render.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
-                    }
+                val frame = withContext(Dispatchers.Default) {
+                    val render = renderer.value
+                    render.setTrack(track)
+                    render.setStorageSize(video.width, video.height)
+                    render.setFrameSize(frameWidth, frameHeight)
+                    render.renderFrame(TimeUnit.MICROSECONDS.toMillis(us), AssTexType.BITMAP_ALPHA)
                 }
                 if (frame?.changed != 0 && images !== frame?.images) {
                     images = frame?.images
@@ -114,34 +114,39 @@ internal class ZoomedAssView(
 internal fun subtitleBounds(parts: Array<AssTex>, viewport: Rect): List<Rect> {
     val layers = parts.map { Rect(it.x.toFloat(), it.y.toFloat(), (it.x + it.w).toFloat(), (it.y + it.h).toFloat()) }
     if (layers.all { viewport.contains(it) }) return layers
-    val movement = layers.map { layer ->
-        if (layer.isEmpty || viewport.contains(layer)) layer else layer.union(layer.fitInside(viewport))
-    }
+    val indices = layers.indices.filterNot { layers[it].isEmpty }
+    val groups = layers.indices.toMutableList()
     val result = layers.toMutableList()
-    val remaining = layers.indices.filterTo(mutableSetOf()) { !layers[it].isEmpty }
+    val paths = layers.toMutableList()
 
-    // Move the fill, outline and shadow together, including any layers they would cover.
-    while (remaining.isNotEmpty()) {
-        val first = remaining.firstOrNull { !viewport.contains(layers[it]) } ?: break
-        val group = mutableListOf(first)
-        remaining.remove(first)
-        var bounds = layers[first]
-        var target = bounds.fitInside(viewport)
-        while (true) {
-            val area = bounds.union(target)
-            val next = remaining.firstOrNull { area.overlaps(movement[it]) } ?: break
-            group.add(next)
-            remaining.remove(next)
-            bounds = bounds.union(layers[next])
-            target = bounds.fitInside(viewport)
+    do {
+        for (members in indices.groupBy { groups[it] }.values) {
+            val bounds = members.map { layers[it] }.reduce(Rect::union)
+            if (viewport.contains(bounds)) continue
+            val target = bounds.fitInside(viewport)
+            val scale = target.width / bounds.width
+            for (index in members) {
+                val layer = layers[index]
+                result[index] = Rect(target.topLeft + (layer.topLeft - bounds.topLeft) * scale, layer.size * scale)
+                paths[index] = layer.union(result[index])
+            }
         }
-        val scale = target.width / bounds.width
-        for (index in group) {
-            val layer = layers[index]
-            result[index] = Rect(target.topLeft + (layer.topLeft - bounds.topLeft) * scale, layer.size * scale)
+    } while (mergeOverlappingLayers(indices, paths, groups))
+    return result
+}
+
+// Merge all intersecting paths before moving any layer so drawing order cannot affect placement.
+private fun mergeOverlappingLayers(indices: List<Int>, paths: List<Rect>, groups: MutableList<Int>): Boolean {
+    var merged = false
+    for ((position, i) in indices.withIndex()) {
+        for (previous in 0 until position) {
+            val j = indices[previous]
+            if (groups[i] == groups[j] || !paths[i].overlaps(paths[j])) continue
+            Collections.replaceAll(groups, groups[i], groups[j])
+            merged = true
         }
     }
-    return result
+    return merged
 }
 
 private fun Rect.contains(other: Rect) =
