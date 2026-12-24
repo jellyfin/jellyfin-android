@@ -171,8 +171,8 @@
     <string name="selected_count">%1$d selecionado</string>
     <string name="download_location_not_set">Sem destino de transferência</string>
     <string name="download_location_inaccessible">Local de transferência inacessível</string>
-    <string name="pref_exoplayer_direct_play_ass_description">Utilizar renderização experimental de legendas no cliente, pode nem sempre funcionar</string>
-    <string name="download_settings_dialog_message">Por favor, escolha onde a multimédia transferida deve ser guardada. As transferências utilizam apenas WiFi por defeito.</string>
-    <string name="download_location_not_set_description">Para transferir multimédia, por favor, selecione uma pasta onde os ficheiros devem ser armazenados.</string>
-    <string name="download_location_inaccessible_description">A localização de transferência selecionada já não está acessível. Por favor, selecione uma pasta diferente para retomar as transferências.</string>
+    <string name="pref_exoplayer_direct_play_ass_description"></string>
+    <string name="download_settings_dialog_message"></string>
+    <string name="download_location_not_set_description"></string>
+    <string name="download_location_inaccessible_description"></string>
 </resources>
