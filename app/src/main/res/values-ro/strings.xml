@@ -155,11 +155,22 @@
     <string name="download_remove_keep_local">Păstrați fișierele locale</string>
     <plurals name="download_remove_description">
         <item quantity="one">Doriți să eliminați %1$s din descărcări?</item>
-        <item quantity="few"/>
-        <item quantity="other"/>
+        <item quantity="other">Doriți să eliminați aceste %1$d descărcări?</item>
     </plurals>
     <string name="download_incomplete">Descărcarea incompletă</string>
     <string name="download_settings_dialog_title">Alegeți locația de descărcare</string>
     <string name="download_settings_dialog_message">Vă rugăm să alegeți unde doriți să fie salvate fișierele media descărcate. Descărcările utilizează în mod implicit doar WiFi.</string>
     <string name="select_folder">Selectați folderul</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Folosiți redarea experimentală a subtitrărilor pe partea clientului; este posibil să nu funcționeze întotdeauna</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Eliminați descărcarea</item>
+        <item quantity="other">Eliminați descărcările</item>
+    </plurals>
+    <string name="select_all">Selectați tot</string>
+    <string name="deselect_all">Deselectați tot</string>
+    <string name="selected_count">%1$d selectate</string>
+    <string name="download_location_not_set">Nicio locație de descărcare</string>
+    <string name="download_location_not_set_description">Pentru a descărca conținut media, vă rugăm să selectați un folder în care să fie stocate fișierele.</string>
+    <string name="download_location_inaccessible">Locația de descărcare este inaccesibilă</string>
+    <string name="download_location_inaccessible_description">Locația de descărcare selectată nu mai este accesibilă. Vă rugăm să selectați un alt folder pentru a relua descărcările.</string>
 </resources>
