@@ -128,4 +128,47 @@
     <string name="store_videos_in_internal_storage">Salvesta videod sisemisse salvestusruumi</string>
     <string name="tv_show_desc">%1$s - S%2$dE%3$d</string>
     <string name="special_episode">Eriepisood</string>
+    <string name="media_service_unknown_page">Tundmatu leht</string>
+    <string name="media_service_no_items">Ühtegi üksust ei leitud</string>
+    <string name="media_service_auth_expired">Palun ava rakendus oma telefonis, et Jellyfini serverisse sisse logida.</string>
+    <string name="media_service_invalid_id">Vigane üksuse ID</string>
+    <string name="media_service_car_section_favorites">Lemmikud</string>
+    <string name="media_service_car_section_audiobooks">Audioraamatud</string>
+    <string name="media_service_car_section_playlists">Esitusloendid</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture">Horisontaalsed žestid</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Luba horisontaalsete žestidega videot kerida</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Kasuta katselist kliendipoolset subtiitrite renderdamist, mis ei pruugi alati töötada</string>
+    <string name="pref_exoplayer_network_buffer">Esituse puhvri suurus</string>
+    <string name="network_buffer_auto">Automaatne</string>
+    <string name="network_buffer_auto_description">Vaikimisi puhver, sobib enamikesse esitusolukordadesse</string>
+    <string name="network_buffer_large">Suur</string>
+    <string name="network_buffer_large_description">Suurem puhver, võib aidata keskmise või muutuva ühenduse korral</string>
+    <string name="network_buffer_extra_large">Väga suur</string>
+    <string name="network_buffer_extra_large_description">Maksimaalne puhver, mõeldud aeglaste või satelliitühenduste jaoks</string>
+    <string name="downloads_empty">Allalaadimisi veel pole</string>
+    <string name="downloads_empty_description">Saad filme ja telesarju alla laadida, et neid võrguühenduseta vaadata. Otsi üksuse üksikasjade lehelt allalaadimise ikooni.</string>
+    <string name="downloading_title">Allalaadimine %1$s</string>
+    <string name="download_cancel">Tühista</string>
+    <string name="download_completed">Allalaadimine lõpetatud</string>
+    <string name="download_progress">%1$d%%</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Eemalda allalaadimine</item>
+        <item quantity="other">Eemalda allalaadimised</item>
+    </plurals>
+    <string name="download_remove_keep_local">Säilita kohalik(ud) fail(id)</string>
+    <plurals name="download_remove_description">
+        <item quantity="one">Kas soovid eemaldada \"%2$s\" oma allalaadimistest?</item>
+        <item quantity="other">Kas soovid eemaldada need %1$d allalaadimist?</item>
+    </plurals>
+    <string name="download_incomplete">Allalaadimine lõpetamata</string>
+    <string name="download_settings_dialog_title">Vali allalaadimise asukoht</string>
+    <string name="download_settings_dialog_message">Palun vali, kuhu alla laaditud meedia salvestada. Allalaadimised kasutavad vaikimisi ainult WiFi-ühendust.</string>
+    <string name="select_folder">Vali kaust</string>
+    <string name="select_all">Vali kõik</string>
+    <string name="deselect_all">Tühista kõigi valik</string>
+    <string name="selected_count">%1$d valitud</string>
+    <string name="download_location_not_set">Allalaadimise asukoht puudub</string>
+    <string name="download_location_not_set_description">Meedia allalaadimiseks vali palun kaust, kuhu failid salvestada.</string>
+    <string name="download_location_inaccessible">Allalaadimise asukoht pole ligipääsetav</string>
+    <string name="download_location_inaccessible_description">Valitud allalaadimise asukoht pole enam ligipääsetav. Allalaadimiste jätkamiseks vali palun teine kaust.</string>
 </resources>
