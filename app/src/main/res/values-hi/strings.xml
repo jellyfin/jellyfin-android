@@ -143,33 +143,29 @@
     <string name="downloaded">%1$s डाउनलोड किया गया</string>
     <string name="special_episode">विशेष</string>
     <string name="media_service_car_section_playlists">श्रवण सूची</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture">क्षैतिज इशारे</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture_summary">वीडियो सीक करने के लिए क्षैतिज इशारा नियंत्रण की अनुमति दें</string>
-    <string name="pref_exoplayer_direct_play_ass_description">प्रयोगात्मक क्लाइंट-साइड सबटाइटल रेंडरिंग का उपयोग करें, यह हमेशा काम नहीं कर सकता</string>
-    <string name="downloads_empty">अभी तक कोई डाउनलोड नहीं</string>
-    <string name="downloads_empty_description">आप ऑफ़लाइन देखने के लिए फ़िल्में और टीवी शो डाउनलोड कर सकते हैं। आइटम विवरण पृष्ठ पर डाउनलोड आइकन देखें।</string>
-    <string name="downloading_title">%1$s डाउनलोड हो रहा है</string>
-    <string name="download_cancel">रद्द करें</string>
-    <string name="download_completed">डाउनलोड पूर्ण</string>
-    <string name="download_progress">%1$d%%</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture"></string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary"></string>
+    <string name="pref_exoplayer_direct_play_ass_description"></string>
+    <string name="downloads_empty"></string>
+    <string name="downloads_empty_description"></string>
+    <string name="downloading_title"></string>
+    <string name="download_cancel"></string>
+    <string name="download_completed"></string>
+    <string name="download_progress"></string>
     <plurals name="download_remove_title">
-        <item quantity="one">डाउनलोड हटाएं</item>
-        <item quantity="other">डाउनलोड हटाएं</item>
-    </plurals>
-    <string name="download_remove_keep_local">स्थानीय फ़ाइल(ें) रखें</string>
+        </plurals>
+    <string name="download_remove_keep_local"></string>
     <plurals name="download_remove_description">
-        <item quantity="one">क्या आप अपने डाउनलोड से \"%2$s\" हटाना चाहते हैं?</item>
-        <item quantity="other">क्या आप इन %1$d डाउनलोड को हटाना चाहते हैं?</item>
-    </plurals>
-    <string name="download_incomplete">डाउनलोड अधूरा</string>
-    <string name="download_settings_dialog_title">डाउनलोड स्थान चुनें</string>
-    <string name="download_settings_dialog_message">कृपया चुनें कि डाउनलोड किया गया मीडिया कहाँ सहेजा जाना चाहिए। डाउनलोड डिफ़ॉल्ट रूप से केवल WiFi का उपयोग करते हैं।</string>
-    <string name="select_folder">फ़ोल्डर चुनें</string>
-    <string name="select_all">सभी चुनें</string>
-    <string name="deselect_all">सभी अचयनित करें</string>
-    <string name="selected_count">%1$d चयनित</string>
-    <string name="download_location_not_set">कोई डाउनलोड स्थान नहीं</string>
-    <string name="download_location_not_set_description">मीडिया डाउनलोड करने के लिए, कृपया एक फ़ोल्डर चुनें जहाँ फ़ाइलें संग्रहीत की जानी चाहिए।</string>
-    <string name="download_location_inaccessible">डाउनलोड स्थान दुर्गम है</string>
-    <string name="download_location_inaccessible_description">चयनित डाउनलोड स्थान अब सुलभ नहीं है। डाउनलोड फिर से शुरू करने के लिए कृपया कोई अन्य फ़ोल्डर चुनें।</string>
+        </plurals>
+    <string name="download_incomplete"></string>
+    <string name="download_settings_dialog_title"></string>
+    <string name="download_settings_dialog_message"></string>
+    <string name="select_folder"></string>
+    <string name="select_all"></string>
+    <string name="deselect_all"></string>
+    <string name="selected_count"></string>
+    <string name="download_location_not_set"></string>
+    <string name="download_location_not_set_description"></string>
+    <string name="download_location_inaccessible"></string>
+    <string name="download_location_inaccessible_description"></string>
 </resources>
