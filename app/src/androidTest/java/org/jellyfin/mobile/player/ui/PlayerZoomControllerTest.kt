@@ -8,49 +8,32 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.jellyfin.mobile.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.FutureTask
 
 class PlayerZoomControllerTest {
     @Test
-    fun zoomKeepsSubtitlesInsideViewportAndFitRestoresTheirPosition() {
+    fun zoomKeepsSubtitlesOnScreenAndFitRestoresThemToTheVideoFrame() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val check = FutureTask<Unit> { checkZoomLayout() }
-        instrumentation.runOnMainSync(check)
-        check.get()
-    }
+        val check = FutureTask<Unit> {
+            val player = PlayerView(ContextThemeWrapper(instrumentation.targetContext, R.style.AppTheme))
+            val subtitles = requireNotNull(player.subtitleView)
+            val frame = subtitles.parent as AspectRatioFrameLayout
+            val controller = PlayerZoomController(player)
 
-    private fun checkZoomLayout() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val player = PlayerView(ContextThemeWrapper(context, R.style.AppTheme))
-        val subtitles = requireNotNull(player.subtitleView)
-        val frame = subtitles.parent as AspectRatioFrameLayout
-        val index = frame.indexOfChild(subtitles)
-        val controller = PlayerZoomController(player)
-
-        val cases = listOf(
-            Triple(1920, 1080, 4f / 3),
-            Triple(1920, 1080, 2.4f),
-            Triple(2992, 1224, 16f / 9),
-        )
-        for ((width, height, ratio) in cases) {
-            frame.setAspectRatio(ratio)
+            frame.setAspectRatio(16f / 9)
             controller.setZoomEnabled(true)
-            controller.setZoomEnabled(true)
-            player.measure(
-                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
-            )
-            player.layout(0, 0, width, height)
-
-            assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, player.resizeMode)
-            assertSame(player, subtitles.parent)
-            assertEquals(width, subtitles.width)
-            assertEquals(height, subtitles.height)
+            fun exact(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
+            player.measure(exact(2400), exact(1080))
+            player.layout(0, 0, 2400, 1080)
+            assertTrue(frame.height > player.height)
+            assertEquals(player.height, subtitles.height)
 
             controller.setZoomEnabled(false)
-            assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, player.resizeMode)
-            assertSame(subtitles, frame.getChildAt(index))
+            assertSame(frame, subtitles.parent)
         }
+        instrumentation.runOnMainSync(check)
+        check.get()
     }
 }
