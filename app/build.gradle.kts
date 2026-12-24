@@ -173,7 +173,6 @@ dependencies {
     proprietaryImplementation(libs.androidx.media3.cast)
     proprietaryImplementation(libs.bundles.playservices)
     implementation(libs.libass.media)
-    implementation(libs.libass.kt)
 
     // Room
     implementation(libs.bundles.androidx.room)
