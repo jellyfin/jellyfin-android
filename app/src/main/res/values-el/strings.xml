@@ -157,4 +157,19 @@
         <item quantity="one">Αφαίρεση λήψης</item>
         <item quantity="other">Αφαίρεση λήψεων</item>
     </plurals>
+    <string name="media_service_unknown_page">Άγνωστη σελίδα</string>
+    <string name="media_service_no_items">Δεν βρέθηκαν στοιχεία</string>
+    <string name="media_service_auth_expired">Ανοίξτε την εφαρμογή στο τηλέφωνό σας για να συνδεθείτε στον διακομιστή Jellyfin.</string>
+    <string name="media_service_invalid_id">Μη έγκυρο αναγνωριστικό στοιχείου</string>
+    <string name="media_service_car_section_favorites">Αγαπημένα</string>
+    <string name="media_service_car_section_audiobooks">Ηχητικά βιβλία</string>
+    <string name="media_service_car_section_playlists">Λίστες αναπαραγωγής</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Χρήση πειραματικής απόδοσης υποτίτλων από την πλευρά του πελάτη, ενδέχεται να μη λειτουργεί πάντα</string>
+    <string name="pref_exoplayer_network_buffer">Μέγεθος προσωρινής μνήμης αναπαραγωγής</string>
+    <string name="network_buffer_auto">Αυτόματο</string>
+    <string name="network_buffer_auto_description">Προεπιλεγμένη προσωρινή μνήμη, κατάλληλη για τα περισσότερα σενάρια αναπαραγωγής</string>
+    <string name="network_buffer_large">Μεγάλο</string>
+    <string name="network_buffer_large_description">Μεγαλύτερη προσωρινή μνήμη, μπορεί να βοηθήσει σε μέτριες ή μεταβλητές συνδέσεις</string>
+    <string name="network_buffer_extra_large">Πολύ μεγάλο</string>
+    <string name="network_buffer_extra_large_description">Μέγιστη προσωρινή μνήμη, προορίζεται για αργές ή δορυφορικές συνδέσεις</string>
 </resources>
