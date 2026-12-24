@@ -129,4 +129,47 @@
     <string name="external_player_mpvkt_description">En mediespiller basert på mpv-android med mål om å gi en bedre brukeropplevelse enn den originale.</string>
     <string name="skip_media_segment">Hopp over</string>
     <string name="special_episode">Spesial</string>
+    <string name="media_service_unknown_page">Ukjent side</string>
+    <string name="media_service_no_items">Ingen elementer funnet</string>
+    <string name="media_service_auth_expired">Vennligst åpne appen på telefonen din for å logge inn på Jellyfin-tjeneren din.</string>
+    <string name="media_service_invalid_id">Ugyldig element-ID</string>
+    <string name="media_service_car_section_favorites">Favoritter</string>
+    <string name="media_service_car_section_audiobooks">Lydbøker</string>
+    <string name="media_service_car_section_playlists">Spillelister</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture">Horisontale bevegelser</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Tillat horisontal bevegelseskontroll for å spille av video</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Bruk eksperimentell klientside-undertekstrendering, fungerer kanskje ikke alltid</string>
+    <string name="pref_exoplayer_network_buffer">Avspillingsbufferstørrelse</string>
+    <string name="network_buffer_auto">Automatisk</string>
+    <string name="network_buffer_auto_description">Standardbuffer, egnet for de fleste avspillingsscenarier</string>
+    <string name="network_buffer_large">Stor</string>
+    <string name="network_buffer_large_description">Større buffer, kan hjelpe ved moderate eller variable tilkoblinger</string>
+    <string name="network_buffer_extra_large">Ekstra stor</string>
+    <string name="network_buffer_extra_large_description">Maksimal buffer, beregnet for trege eller satellittilkoblinger</string>
+    <string name="downloads_empty">Ingen nedlastinger ennå</string>
+    <string name="downloads_empty_description">Du kan laste ned filmer og TV-serier for å se dem offline. Se etter nedlastingsikonet på elementsiden.</string>
+    <string name="downloading_title">Laster ned %1$s</string>
+    <string name="download_cancel">Avbryt</string>
+    <string name="download_completed">Nedlasting fullført</string>
+    <string name="download_progress">%1$d%%</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Fjern nedlasting</item>
+        <item quantity="other">Fjern nedlastinger</item>
+    </plurals>
+    <string name="download_remove_keep_local">Behold lokale filer</string>
+    <plurals name="download_remove_description">
+        <item quantity="one">Vil du fjerne \"%2$s\" fra nedlastingene dine?</item>
+        <item quantity="other">Vil du fjerne disse %1$d nedlastingene?</item>
+    </plurals>
+    <string name="download_incomplete">Nedlasting ufullstendig</string>
+    <string name="download_settings_dialog_title">Velg nedlastingsplassering</string>
+    <string name="download_settings_dialog_message">Vennligst velg hvor nedlastede medier skal lagres. Nedlastinger bruker kun WiFi som standard.</string>
+    <string name="select_folder">Velg mappe</string>
+    <string name="select_all">Velg alle</string>
+    <string name="deselect_all">Fjern alle valg</string>
+    <string name="selected_count">%1$d valgt</string>
+    <string name="download_location_not_set">Ingen nedlastingsplassering</string>
+    <string name="download_location_not_set_description">For å laste ned medier, vennligst velg en mappe hvor filene skal lagres.</string>
+    <string name="download_location_inaccessible">Nedlastingsplassering utilgjengelig</string>
+    <string name="download_location_inaccessible_description">Den valgte nedlastingsplasseringen er ikke lenger tilgjengelig. Vennligst velg en annen mappe for å gjenoppta nedlastinger.</string>
 </resources>
