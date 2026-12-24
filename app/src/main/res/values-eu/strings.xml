@@ -150,7 +150,26 @@
     <string name="download_remove_keep_local">Mantendu fitxategi lokala(k)</string>
     <plurals name="download_remove_description">
         <item quantity="one">%1$s zure deskargetatik kendu nahi duzu?</item>
-        <item quantity="other"/>
+        <item quantity="other">%1$d deskarga hauek kendu nahi dituzu?</item>
     </plurals>
     <string name="download_incomplete">Deskarga bukatu gabe</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture">Keinu horizontalak</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Baimendu keinu horizontalen bidez bideoa aurreratzeko edo atzeratzeko kontrola</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Erabili bezeroaren aldeko azpitituluen errendatze esperimentala; baliteke beti ez funtzionatzea</string>
+    <string name="downloads_empty">Oraindik ez dago deskargarik</string>
+    <string name="downloads_empty_description">Filma eta telesailak deskargatu ditzakezu lineaz kanpo ikusteko. Bilatu deskargatzeko ikonoa elementuaren xehetasunen orrian.</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Kendu deskarga</item>
+        <item quantity="other">Kendu deskargak</item>
+    </plurals>
+    <string name="download_settings_dialog_title">Aukeratu deskargaren kokapena</string>
+    <string name="download_settings_dialog_message">Aukeratu non gorde behar den deskargatutako multimedia. Deskargak WiFi bidez soilik egiten dira lehenespenez.</string>
+    <string name="select_folder">Hautatu karpeta</string>
+    <string name="select_all">Hautatu guztiak</string>
+    <string name="deselect_all">Deshautatu guztiak</string>
+    <string name="selected_count">%1$d hautatuta</string>
+    <string name="download_location_not_set">Ez dago deskargaren kokapenik</string>
+    <string name="download_location_not_set_description">Multimedia deskargatzeko, hautatu fitxategiak gorde behar diren karpeta.</string>
+    <string name="download_location_inaccessible">Deskargaren kokapena ez da eskuragarri</string>
+    <string name="download_location_inaccessible_description">Hautatutako deskargaren kokapena jada ez dago eskuragarri. Hautatu beste karpeta bat deskargak berriro hasteko.</string>
 </resources>
