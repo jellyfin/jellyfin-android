@@ -31,6 +31,10 @@ internal class PlayerZoomController(private val playerView: PlayerView, private 
     fun setZoomEnabled(enabled: Boolean) {
         val mode = if (enabled) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
         if (playerView.resizeMode == mode) return
+        // libass does not redraw unchanged subtitles when the frame stays the same size.
+        val fillsPlayer = frame?.isLaidOut == true &&
+            frame.width == playerView.width && frame.height == playerView.height
+        if (enabled && assHandler != null && fillsPlayer) return
         playerView.resizeMode = mode
         setAssView(enabled)
     }

@@ -2,6 +2,7 @@ package org.jellyfin.mobile.player.ui
 
 import android.annotation.SuppressLint
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 import io.github.peerless2012.ass.AssTex
@@ -57,7 +58,7 @@ internal class ZoomedAssView(private val viewport: View, private val ass: AssHan
         parts.forEachIndexed { index, part ->
             val bitmap = part.bitmap ?: return@forEachIndexed
             // libass stores RGBA with inverted alpha. Paint expects ARGB.
-            paint.color = (part.color ushr 8) or (part.color.inv() shl 24)
+            paint.color = part.color.rotateRight(Byte.SIZE_BITS) xor Color.BLACK
             canvas.drawBitmap(bitmap, (part.x + dx[index]).toFloat(), (part.y + dy[index]).toFloat(), paint)
         }
     }
