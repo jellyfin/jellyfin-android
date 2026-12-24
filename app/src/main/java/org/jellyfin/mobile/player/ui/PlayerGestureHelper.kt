@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
 import androidx.core.view.postDelayed
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
@@ -57,6 +56,7 @@ class PlayerGestureHelper(
      * Useful on wide-screen phones to remove black bars from some movies.
      */
     private var isZoomEnabled = false
+    private val zoomController = PlayerZoomController(playerView)
 
     /**
      * Tracks a value during a swipe gesture (between multiple onScroll calls).
@@ -382,7 +382,7 @@ class PlayerGestureHelper(
                 val scaleFactor = detector.scaleFactor
                 if (abs(scaleFactor - Constants.ZOOM_SCALE_BASE) > Constants.ZOOM_SCALE_THRESHOLD) {
                     isZoomEnabled = scaleFactor > 1
-                    updateZoomMode(isZoomEnabled)
+                    zoomController.setZoomEnabled(isZoomEnabled)
                 }
                 return true
             }
@@ -444,11 +444,7 @@ class PlayerGestureHelper(
     }
 
     fun handleConfiguration(newConfig: Configuration) {
-        updateZoomMode(fragment.isLandscape(newConfig) && isZoomEnabled)
-    }
-
-    private fun updateZoomMode(enabled: Boolean) {
-        playerView.resizeMode = if (enabled) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+        zoomController.setZoomEnabled(fragment.isLandscape(newConfig) && isZoomEnabled)
     }
 
     /**

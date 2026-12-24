@@ -157,6 +157,7 @@ kotest-assertions = { group = "io.kotest", name = "kotest-assertions-core-jvm", 
 kotest-property = { group = "io.kotest", name = "kotest-property-jvm", version.ref = "kotest" }
 mockk = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test-runner" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "androidx-test-runner" }
 androidx-test-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidx-test-espresso" }
 
 # Detekt plugins
@@ -197,4 +198,4 @@ playservices = [
 ]
 androidx-room = ["androidx-room-runtime"]
 kotest = ["kotest-runner", "kotest-assertions", "kotest-property"]
-androidx-test = ["androidx-test-runner", "androidx-test-espresso"]
+androidx-test = ["androidx-test-runner", "androidx-test-rules", "androidx-test-espresso"]
