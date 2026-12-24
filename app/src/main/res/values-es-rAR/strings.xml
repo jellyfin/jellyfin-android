@@ -174,5 +174,5 @@
     <string name="download_location_inaccessible">Ubicación de descarga inaccesible</string>
     <string name="download_location_inaccessible_description">La ubicación de descarga seleccionada ya no está disponible, seleccione otra carpeta para reanudar las descargas</string>
     <string name="media_service_car_section_playlists">Listas de reproducción</string>
-    <string name="pref_exoplayer_direct_play_ass_description">Usar renderizado experimental de subtítulos en el cliente, puede no funcionar siempre</string>
+    <string name="pref_exoplayer_direct_play_ass_description"></string>
 </resources>
