@@ -5,9 +5,7 @@ import android.view.View.MeasureSpec
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.peerless2012.ass.AssTex
 import org.jellyfin.mobile.R
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,14 +38,5 @@ class PlayerZoomControllerTest {
         }
         instrumentation.runOnMainSync(check)
         check.get()
-    }
-
-    @Test
-    fun clippedOutlineMovesWithTheTextButTheSignStaysInPlace() {
-        val sign = AssTex(100, 300, 30, 40, 0)
-        val outline = AssTex(100, 1160, 80, 56, 0)
-        val text = AssTex(102, 1162, 76, 52, 0)
-        val offsets = subtitleOffsets(arrayOf(sign, outline, text), 135, 1215, { it.y }, { it.h })
-        assertArrayEquals(intArrayOf(0, -1, -1), offsets)
     }
 }

@@ -36,7 +36,10 @@ class PlayerGestureHelper(
     private val appPreferences: AppPreferences by inject()
     private val audioManager: AudioManager by lazy { fragment.requireActivity().getSystemService()!! }
     private val playerView: PlayerView by playerBinding::playerView
-    private val zoomController = PlayerZoomController(playerView, if (appPreferences.exoPlayerDirectPlayAss) get() else null)
+    private val zoomController = PlayerZoomController(
+        playerView,
+        if (appPreferences.exoPlayerDirectPlayAss) get() else null,
+    )
     private val gestureIndicatorOverlayLayout: LinearLayout by playerBinding::gestureOverlayLayout
     private val gestureIndicatorOverlayImage: ImageView by playerBinding::gestureOverlayImage
     private val gestureIndicatorOverlayProgress: ProgressBar by playerBinding::gestureOverlayProgress

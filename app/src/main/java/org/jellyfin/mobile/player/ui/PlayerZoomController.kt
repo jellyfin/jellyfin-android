@@ -15,7 +15,11 @@ internal class PlayerZoomController(private val playerView: PlayerView, private 
             val subtitles = playerView.subtitleView ?: return@OnLayoutChangeListener
             if (subtitles.width == 0 || subtitles.height == 0) return@OnLayoutChangeListener
             // PGS bitmaps need the same scale on both axes.
-            val scale = minOf(1f, playerView.width.toFloat() / subtitles.width, playerView.height.toFloat() / subtitles.height)
+            val scale = minOf(
+                1f,
+                playerView.width.toFloat() / subtitles.width,
+                playerView.height.toFloat() / subtitles.height,
+            )
             subtitles.scaleX = scale
             subtitles.scaleY = scale
         }
