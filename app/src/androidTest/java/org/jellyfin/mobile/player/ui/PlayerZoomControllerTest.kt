@@ -4,17 +4,23 @@ import android.view.ContextThemeWrapper
 import android.view.View.MeasureSpec
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import androidx.test.annotation.UiThreadTest
 import androidx.test.platform.app.InstrumentationRegistry
 import org.jellyfin.mobile.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import java.util.concurrent.FutureTask
 
 class PlayerZoomControllerTest {
     @Test
-    @UiThreadTest
     fun zoomKeepsSubtitlesInsideViewportAndFitRestoresTheirPosition() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val check = FutureTask<Unit> { checkZoomLayout() }
+        instrumentation.runOnMainSync(check)
+        check.get()
+    }
+
+    private fun checkZoomLayout() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val player = PlayerView(ContextThemeWrapper(context, R.style.AppTheme))
         val subtitles = requireNotNull(player.subtitleView)
