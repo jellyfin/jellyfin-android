@@ -63,25 +63,20 @@ internal fun subtitleOffsets(
     size: (AssTex) -> Int,
 ): IntArray {
     val result = IntArray(parts.size)
-    val low = start - (parts.minOfOrNull(position) ?: start)
-    val high = (parts.maxOfOrNull { position(it) + size(it) } ?: end) - end
-    if (low > 0) {
-        var edge = start
-        for (i in parts.indices.sortedBy { position(parts[it]) }) {
-            val x = position(parts[i])
-            if (x >= edge) break
-            result[i] = low
-            edge = maxOf(edge, x + size(parts[i]) + low)
+    fun shiftFromEdge(direction: Int, distance: (AssTex) -> Int) {
+        val shift = -(parts.minOfOrNull(distance) ?: return)
+        if (shift <= 0) return
+
+        var edge = 0
+        for (i in parts.indices.sortedBy { distance(parts[it]) }) {
+            val gap = distance(parts[i])
+            if (gap >= edge) break
+            result[i] = direction * shift
+            edge = maxOf(edge, gap + size(parts[i]) + shift)
         }
     }
-    if (high > 0) {
-        var edge = end
-        for (i in parts.indices.sortedByDescending { position(parts[it]) + size(parts[it]) }) {
-            val x = position(parts[i])
-            if (x + size(parts[i]) <= edge) break
-            result[i] = -high
-            edge = minOf(edge, x - high)
-        }
-    }
+
+    shiftFromEdge(1) { position(it) - start }
+    shiftFromEdge(-1) { end - position(it) - size(it) }
     return result
 }

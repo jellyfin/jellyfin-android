@@ -23,19 +23,20 @@ import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.brightness
 import org.jellyfin.mobile.utils.dip
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import java.util.Locale
 import kotlin.math.abs
 
-class PlayerGestureHelper internal constructor(
+class PlayerGestureHelper(
     private val fragment: PlayerFragment,
     private val playerBinding: FragmentPlayerBinding,
     private val playerLockScreenHelper: PlayerLockScreenHelper,
-    private val zoomController: PlayerZoomController,
 ) : KoinComponent {
     private val appPreferences: AppPreferences by inject()
     private val audioManager: AudioManager by lazy { fragment.requireActivity().getSystemService()!! }
     private val playerView: PlayerView by playerBinding::playerView
+    private val zoomController = PlayerZoomController(playerView, if (appPreferences.exoPlayerDirectPlayAss) get() else null)
     private val gestureIndicatorOverlayLayout: LinearLayout by playerBinding::gestureOverlayLayout
     private val gestureIndicatorOverlayImage: ImageView by playerBinding::gestureOverlayImage
     private val gestureIndicatorOverlayProgress: ProgressBar by playerBinding::gestureOverlayProgress

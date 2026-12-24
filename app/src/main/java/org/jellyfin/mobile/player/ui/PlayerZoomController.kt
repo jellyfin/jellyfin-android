@@ -7,14 +7,20 @@ import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.widget.AssSubtitleView
 
 internal class PlayerZoomController(private val playerView: PlayerView, private val assHandler: AssHandler? = null) {
-    private val subtitles = playerView.subtitleView
-    private val frame = subtitles?.parent as? AspectRatioFrameLayout
+    private val frame = playerView.subtitleView?.parent as? AspectRatioFrameLayout
     private var assView: View? = null
 
     init {
-        val resize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitSubtitles() }
+        val resize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val subtitles = playerView.subtitleView ?: return@OnLayoutChangeListener
+            if (subtitles.width == 0 || subtitles.height == 0) return@OnLayoutChangeListener
+            // PGS bitmaps need the same scale on both axes.
+            val scale = minOf(1f, playerView.width.toFloat() / subtitles.width, playerView.height.toFloat() / subtitles.height)
+            subtitles.scaleX = scale
+            subtitles.scaleY = scale
+        }
         playerView.addOnLayoutChangeListener(resize)
-        frame?.addOnLayoutChangeListener(resize)
+        playerView.subtitleView?.addOnLayoutChangeListener(resize)
         setAssView(false)
     }
 
@@ -23,21 +29,12 @@ internal class PlayerZoomController(private val playerView: PlayerView, private 
         if (playerView.resizeMode == mode) return
         playerView.resizeMode = mode
         setAssView(enabled)
-        fitSubtitles()
-    }
-
-    private fun fitSubtitles() {
-        if (frame == null || subtitles == null || frame.width == 0 || frame.height == 0) return
-        // PGS bitmaps use the video's coordinate system. Scale both axes equally.
-        val scale = minOf(1f, playerView.width.toFloat() / frame.width, playerView.height.toFloat() / frame.height)
-        subtitles.scaleX = scale
-        subtitles.scaleY = scale
     }
 
     private fun setAssView(zoom: Boolean) {
         if (assHandler == null || frame == null) return
         assView?.let(frame::removeView)
         assView = if (zoom) ZoomedAssView(playerView, assHandler) else AssSubtitleView(playerView.context, assHandler)
-        frame.addView(assView, frame.indexOfChild(subtitles) + 1)
+        frame.addView(assView, frame.indexOfChild(playerView.subtitleView) + 1)
     }
 }
