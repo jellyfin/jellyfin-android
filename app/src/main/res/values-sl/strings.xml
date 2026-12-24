@@ -136,4 +136,42 @@
     <string name="media_service_auth_expired">Prosimo, odprite aplikacijo na svojem telefonu, da se prijavite v svoj strežnik Jellyfin.</string>
     <string name="media_service_car_section_favorites">Priljubljene</string>
     <string name="media_service_car_section_audiobooks">Zvočne knjige</string>
+    <string name="media_service_invalid_id">Neveljaven ID predmeta</string>
+    <string name="media_service_car_section_playlists">Seznami predvajanja</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture">Vodoravne poteze</string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Dovoli upravljanje z vodoravnimi potezami za iskanje po videu</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Uporabi eksperimentalno izrisovanje podnapisov na strani odjemalca, ki morda ne bo vedno delovalo</string>
+    <string name="pref_exoplayer_network_buffer">Velikost medpomnilnika predvajanja</string>
+    <string name="network_buffer_auto">Samodejno</string>
+    <string name="network_buffer_auto_description">Privzeti medpomnilnik, primeren za večino scenarijev predvajanja</string>
+    <string name="network_buffer_large">Velik</string>
+    <string name="network_buffer_large_description">Večji medpomnilnik, lahko pomaga pri zmernih ali spremenljivih povezavah</string>
+    <string name="network_buffer_extra_large">Zelo velik</string>
+    <string name="network_buffer_extra_large_description">Največji medpomnilnik, namenjen počasnim ali satelitskim povezavam</string>
+    <string name="downloads_empty">Še ni prenosov</string>
+    <string name="downloads_empty_description">Filme in TV-serije lahko prenesete za gledanje brez povezave. Poiščite ikono za prenos na strani s podrobnostmi predmeta.</string>
+    <string name="downloading_title">Prenašanje %1$s</string>
+    <string name="download_cancel">Prekliči</string>
+    <string name="download_completed">Prenos končan</string>
+    <string name="download_progress">%1$d%%</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Odstrani prenos</item>
+        <item quantity="other">Odstrani prenose</item>
+    </plurals>
+    <string name="download_remove_keep_local">Obdrži lokalne datoteke</string>
+    <plurals name="download_remove_description">
+        <item quantity="one">Ali želite odstraniti \"%2$s\" iz svojih prenosov?</item>
+        <item quantity="other">Ali želite odstraniti teh %1$d prenosov?</item>
+    </plurals>
+    <string name="download_incomplete">Prenos ni dokončan</string>
+    <string name="download_settings_dialog_title">Izberite mesto prenosa</string>
+    <string name="download_settings_dialog_message">Izberite, kam naj se shranijo preneseni mediji. Prenosi privzeto uporabljajo samo WiFi.</string>
+    <string name="select_folder">Izberi mapo</string>
+    <string name="select_all">Izberi vse</string>
+    <string name="deselect_all">Prekliči izbiro vseh</string>
+    <string name="selected_count">Izbranih: %1$d</string>
+    <string name="download_location_not_set">Ni mesta prenosa</string>
+    <string name="download_location_not_set_description">Za prenos medijev izberite mapo, v kateri naj se shranijo datoteke.</string>
+    <string name="download_location_inaccessible">Mesto prenosa ni dostopno</string>
+    <string name="download_location_inaccessible_description">Izbrano mesto prenosa ni več dostopno. Izberite drugo mapo za nadaljevanje prenosov.</string>
 </resources>
