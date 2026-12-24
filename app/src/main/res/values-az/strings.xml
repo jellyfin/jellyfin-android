@@ -151,10 +151,22 @@
     <string name="download_remove_keep_local">Lokal fayl(lar)ı saxla</string>
     <plurals name="download_remove_description">
         <item quantity="one">%1$s elementini yükləmələrdən silmək istəyirsiniz?</item>
-        <item quantity="other"/>
+        <item quantity="other">Bu %1$d yükləməni silmək istəyirsiniz?</item>
     </plurals>
     <string name="download_incomplete">Yükləmə tamamlanmadı</string>
     <string name="download_settings_dialog_title">Yükləmə yerini seç</string>
     <string name="download_settings_dialog_message">Yüklənmiş medianın harada saxlanılacağını seçin. Yükləmələr standart olaraq yalnız Wi-Fi üzərindən həyata keçirilir.</string>
     <string name="select_folder">Qovluq seçin</string>
+    <string name="pref_exoplayer_direct_play_ass_description">Eksperimental müştəri tərəfində altyazı göstərmədən istifadə edin, həmişə işləməyə bilər</string>
+    <plurals name="download_remove_title">
+        <item quantity="one">Yükləməni silin</item>
+        <item quantity="other">Yükləmələri silin</item>
+    </plurals>
+    <string name="select_all">Hamısını seçin</string>
+    <string name="deselect_all">Seçimi ləğv edin</string>
+    <string name="selected_count">%1$d seçildi</string>
+    <string name="download_location_not_set">Yükləmə yeri yoxdur</string>
+    <string name="download_location_not_set_description">Media yükləmək üçün faylların saxlanacağı qovluğu seçin.</string>
+    <string name="download_location_inaccessible">Yükləmə yeri əlçatan deyil</string>
+    <string name="download_location_inaccessible_description">Seçilmiş yükləmə yeri artıq əlçatan deyil. Yükləmələri davam etdirmək üçün fərqli qovluq seçin.</string>
 </resources>
