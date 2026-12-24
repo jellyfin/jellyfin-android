@@ -94,9 +94,9 @@ internal class ZoomedAssView(
     }
 
     private fun visibleArea(): Rect {
-        val left = (width - viewport.width) / 2f
-        val top = (height - viewport.height) / 2f
-        return Rect(left, top, left + viewport.width, top + viewport.height)
+        val left = (width - viewport.contentWidth) / 2f
+        val top = (height - viewport.contentHeight) / 2f
+        return Rect(left, top, width - left, height - top)
     }
 
     override fun onDraw(canvas: Canvas) {

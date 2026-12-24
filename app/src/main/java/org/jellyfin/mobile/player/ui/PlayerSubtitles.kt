@@ -14,12 +14,18 @@ import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.widget.AssSubtitleRender
 import io.github.peerless2012.ass.media.widget.AssSubtitleTextureView
 
+internal val View.contentWidth: Int
+    get() = (width - paddingLeft - paddingRight).coerceAtLeast(0)
+
+internal val View.contentHeight: Int
+    get() = (height - paddingTop - paddingBottom).coerceAtLeast(0)
+
 internal fun PlayerView.setupSubtitles(assHandler: AssHandler?) {
     val subtitles = subtitleView ?: return
     val resize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
         if (subtitles.width == 0 || subtitles.height == 0) return@OnLayoutChangeListener
         // PGS bitmaps need the same scale on both axes.
-        val scale = minOf(1f, width.toFloat() / subtitles.width, height.toFloat() / subtitles.height)
+        val scale = minOf(1f, contentWidth.toFloat() / subtitles.width, contentHeight.toFloat() / subtitles.height)
         subtitles.scaleX = scale
         subtitles.scaleY = scale
     }
@@ -44,6 +50,12 @@ internal class AssOverlay(private val viewport: PlayerView, private val ass: Ass
                 view.onSurfaceTextureAvailable(surface, width, height)
                 // A paused player sends no timestamp after the texture becomes available.
                 view.requestRender(ass.videoTime)
+            }
+
+            override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
+                view.onSurfaceTextureSizeChanged(surface, width, height)
+                // AssSubtitleTextureView skips the redraw at timestamp zero.
+                if (ass.videoTime == 0L) view.requestRender(0L)
             }
         }
         view
@@ -94,7 +106,7 @@ internal class AssOverlay(private val viewport: PlayerView, private val ass: Ass
         val videoReady = ass.videoTime >= 0 && player?.videoSize?.width != 0
         val current = getChildAt(0)
         if (current == null && (ass.track == null || !videoReady)) return
-        val cropped = width > viewport.width || height > viewport.height
+        val cropped = width > viewport.contentWidth || height > viewport.contentHeight
         val view = if (cropped) zoomed else normal
         if (current !== view) {
             removeAllViewsInLayout()

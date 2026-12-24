@@ -38,6 +38,10 @@ class PlayerSubtitlesTest {
         assertEquals(player.height.toFloat(), subtitles.height * subtitles.scaleY, 1f)
         assertEquals(subtitles.scaleX, subtitles.scaleY, 0f)
 
+        player.setPadding(0, 0, 0, 144)
+        player.layoutAt(2400, 1080)
+        assertEquals(936f, subtitles.height * subtitles.scaleY, 1f)
+
         player.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         player.layoutAt(2400, 1080)
         assertEquals(1f, subtitles.scaleY, 0f)
@@ -73,6 +77,11 @@ class PlayerSubtitlesTest {
         player.layoutAt(1920, 1080)
         assertSame(assView, overlay.getChildAt(0))
 
+        player.setPadding(0, 0, 0, 144)
+        player.layoutAt(1920, 1080)
+        assertTrue(overlay.getChildAt(0) is ZoomedAssView)
+
+        player.setPadding(0, 0, 0, 0)
         player.layoutAt(2400, 1080)
         val zoomed = overlay.getChildAt(0)
         assertTrue(zoomed is ZoomedAssView)
