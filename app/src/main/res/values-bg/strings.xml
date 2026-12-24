@@ -141,34 +141,30 @@
     <string name="network_buffer_large_description">По-голям буфер,може да помогне при умерени или променливи връзки.</string>
     <string name="network_buffer_extra_large">Много голям</string>
     <string name="network_buffer_extra_large_description">Максимален буфер, предназначен за бавни или сателитни връзки</string>
-    <string name="media_service_car_section_playlists">Плейлисти</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture">Хоризонтални жестове</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Разрешаване на хоризонтално управление с жестове за превъртане на видео</string>
-    <string name="pref_exoplayer_direct_play_ass_description">Използване на експериментално изобразяване на субтитри от клиента, може да не работи винаги</string>
-    <string name="downloads_empty">Все още няма сваляния</string>
-    <string name="downloads_empty_description">Можете да свалите филми и телевизионни предавания, за да ги гледате офлайн. Потърсете иконата за сваляне на страницата с подробности за елемента.</string>
-    <string name="downloading_title">Сваляне на %1$s</string>
-    <string name="download_cancel">Отказ</string>
-    <string name="download_completed">Свалянето е завършено</string>
-    <string name="download_progress">%1$d%%</string>
+    <string name="media_service_car_section_playlists"></string>
+    <string name="pref_exoplayer_allow_horizontal_gesture"></string>
+    <string name="pref_exoplayer_allow_horizontal_gesture_summary"></string>
+    <string name="pref_exoplayer_direct_play_ass_description"></string>
+    <string name="downloads_empty"></string>
+    <string name="downloads_empty_description"></string>
+    <string name="downloading_title"></string>
+    <string name="download_cancel"></string>
+    <string name="download_completed"></string>
+    <string name="download_progress"></string>
     <plurals name="download_remove_title">
-        <item quantity="one">Премахване на свалянето</item>
-        <item quantity="other">Премахване на свалянията</item>
-    </plurals>
-    <string name="download_remove_keep_local">Запазване на локалния(ите) файл(ове)</string>
+        </plurals>
+    <string name="download_remove_keep_local"></string>
     <plurals name="download_remove_description">
-        <item quantity="one">Искате ли да премахнете \"%2$s\" от свалянията си?</item>
-        <item quantity="other">Искате ли да премахнете тези %1$d сваляния?</item>
-    </plurals>
-    <string name="download_incomplete">Свалянето е незавършено</string>
-    <string name="download_settings_dialog_title">Избор на място за сваляне</string>
-    <string name="download_settings_dialog_message">Моля, изберете къде да се запазва свалената медия. По подразбиране свалянията използват само WiFi.</string>
-    <string name="select_folder">Избор на папка</string>
-    <string name="select_all">Избор на всички</string>
-    <string name="deselect_all">Премахване на избора на всички</string>
-    <string name="selected_count">%1$d избрани</string>
-    <string name="download_location_not_set">Няма място за сваляне</string>
-    <string name="download_location_not_set_description">За да свалите медия, моля, изберете папка, в която да се съхраняват файловете.</string>
-    <string name="download_location_inaccessible">Мястото за сваляне е недостъпно</string>
-    <string name="download_location_inaccessible_description">Избраното място за сваляне вече не е достъпно. Моля, изберете друга папка, за да продължите свалянията.</string>
+        </plurals>
+    <string name="download_incomplete"></string>
+    <string name="download_settings_dialog_title"></string>
+    <string name="download_settings_dialog_message"></string>
+    <string name="select_folder"></string>
+    <string name="select_all"></string>
+    <string name="deselect_all"></string>
+    <string name="selected_count"></string>
+    <string name="download_location_not_set"></string>
+    <string name="download_location_not_set_description"></string>
+    <string name="download_location_inaccessible"></string>
+    <string name="download_location_inaccessible_description"></string>
 </resources>
