@@ -1,6 +1,8 @@
 package org.jellyfin.mobile.player.ui
 
 import android.annotation.SuppressLint
+import android.graphics.SurfaceTexture
+import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isInvisible
@@ -32,8 +34,20 @@ internal fun PlayerView.setupSubtitles(assHandler: AssHandler?) {
 internal class AssOverlay(private val viewport: PlayerView, private val ass: AssHandler) :
     ViewGroup(viewport.context), Player.Listener {
     private var player: Player? = null
-    private val normal by lazy { AssSubtitleTextureView(context, ass) }
     private val zoomed by lazy { ZoomedAssView(viewport, ass) }
+    private val normal by lazy {
+        val view = AssSubtitleTextureView(context, ass)
+        view.surfaceTextureListener = object : TextureView.SurfaceTextureListener by view {
+            override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                // libass can reuse the previous surface's textures when the new surface has the same size.
+                ass.render?.setFrameSize(0, 0)
+                view.onSurfaceTextureAvailable(surface, width, height)
+                // A paused player sends no timestamp after the texture becomes available.
+                view.requestRender(ass.videoTime)
+            }
+        }
+        view
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -43,6 +57,11 @@ internal class AssOverlay(private val viewport: PlayerView, private val ass: Ass
 
     override fun onTracksChanged(tracks: Tracks) {
         // A paused player sends no timestamp when the user switches tracks.
+        render(ass.videoTime)
+    }
+
+    override fun onRenderedFirstFrame() {
+        // AssHandler can skip the only timestamp after a seek while paused.
         render(ass.videoTime)
     }
 
@@ -80,12 +99,6 @@ internal class AssOverlay(private val viewport: PlayerView, private val ass: Ass
         if (current !== view) {
             removeAllViewsInLayout()
             addViewInLayout(view, 0, generateDefaultLayoutParams())
-            if (view is AssSubtitleTextureView) {
-                // A paused player sends no timestamp when the OpenGL texture becomes available.
-                view.post {
-                    if (view.isAttachedToWindow) view.requestRender(ass.videoTime)
-                }
-            }
         }
         view.measure(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
