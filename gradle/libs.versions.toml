@@ -139,6 +139,7 @@ androidx-media3-cast = { module = "androidx.media3:media3-cast", version.ref = "
 playservices-cast = { group = "com.google.android.gms", name = "play-services-cast", version.ref = "playservices" }
 playservices-castframework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "playservices" }
 jellyfin-androidx-media3-ffmpeg-decoder = { module = "org.jellyfin.media3:media3-ffmpeg-decoder", version.ref = "jellyfin-androidx-media" }
+libass-kt = { module = "io.github.peerless2012:ass-kt", version.ref = "libass-media" }
 libass-media = { module = "io.github.peerless2012:ass-media", version.ref = "libass-media" }
 
 # Room

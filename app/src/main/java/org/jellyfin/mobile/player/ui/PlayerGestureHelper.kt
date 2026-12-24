@@ -27,10 +27,11 @@ import org.koin.core.component.inject
 import java.util.Locale
 import kotlin.math.abs
 
-class PlayerGestureHelper(
+class PlayerGestureHelper internal constructor(
     private val fragment: PlayerFragment,
     private val playerBinding: FragmentPlayerBinding,
     private val playerLockScreenHelper: PlayerLockScreenHelper,
+    private val zoomController: PlayerZoomController,
 ) : KoinComponent {
     private val appPreferences: AppPreferences by inject()
     private val audioManager: AudioManager by lazy { fragment.requireActivity().getSystemService()!! }
@@ -56,7 +57,6 @@ class PlayerGestureHelper(
      * Useful on wide-screen phones to remove black bars from some movies.
      */
     private var isZoomEnabled = false
-    private val zoomController = PlayerZoomController(playerView)
 
     /**
      * Tracks a value during a swipe gesture (between multiple onScroll calls).

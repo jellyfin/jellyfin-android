@@ -1,26 +1,43 @@
 package org.jellyfin.mobile.player.ui
 
+import android.view.View
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import io.github.peerless2012.ass.media.AssHandler
+import io.github.peerless2012.ass.media.widget.AssSubtitleView
 
-internal class PlayerZoomController(private val playerView: PlayerView) {
+internal class PlayerZoomController(private val playerView: PlayerView, private val assHandler: AssHandler? = null) {
     private val subtitles = playerView.subtitleView
-    private val contentFrame = subtitles?.parent as? AspectRatioFrameLayout
-    private val subtitleIndex = contentFrame?.indexOfChild(subtitles)
+    private val frame = subtitles?.parent as? AspectRatioFrameLayout
+    private var assView: View? = null
+
+    init {
+        val resize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitSubtitles() }
+        playerView.addOnLayoutChangeListener(resize)
+        frame?.addOnLayoutChangeListener(resize)
+        setAssView(false)
+    }
 
     fun setZoomEnabled(enabled: Boolean) {
-        playerView.resizeMode = if (enabled) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+        val mode = if (enabled) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+        if (playerView.resizeMode == mode) return
+        playerView.resizeMode = mode
+        setAssView(enabled)
+        fitSubtitles()
+    }
 
-        // Media3 crops the entire content frame in zoom mode. Keep captions above the video
-        // but below the controls, and restore their position relative to the video in fit mode.
-        if (subtitles == null || contentFrame == null || subtitleIndex == null || contentFrame.parent !== playerView) return
+    private fun fitSubtitles() {
+        if (frame == null || subtitles == null || frame.width == 0 || frame.height == 0) return
+        // PGS bitmaps use the video's coordinate system. Scale both axes equally.
+        val scale = minOf(1f, playerView.width.toFloat() / frame.width, playerView.height.toFloat() / frame.height)
+        subtitles.scaleX = scale
+        subtitles.scaleY = scale
+    }
 
-        if (enabled && subtitles.parent === contentFrame) {
-            contentFrame.removeView(subtitles)
-            playerView.addView(subtitles, playerView.indexOfChild(contentFrame) + 1)
-        } else if (!enabled && subtitles.parent === playerView) {
-            playerView.removeView(subtitles)
-            contentFrame.addView(subtitles, subtitleIndex)
-        }
+    private fun setAssView(zoom: Boolean) {
+        if (assHandler == null || frame == null) return
+        assView?.let(frame::removeView)
+        assView = if (zoom) ZoomedAssView(playerView, assHandler) else AssSubtitleView(playerView.context, assHandler)
+        frame.addView(assView, frame.indexOfChild(subtitles) + 1)
     }
 }

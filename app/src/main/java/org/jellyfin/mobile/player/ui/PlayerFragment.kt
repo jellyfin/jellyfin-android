@@ -28,7 +28,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import io.github.peerless2012.ass.media.AssHandler
-import io.github.peerless2012.ass.media.widget.AssSubtitleView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
@@ -214,14 +213,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Disable controller animations
         playerView.setControllerAnimationEnabled(false)
 
-        if (appPreferences.exoPlayerDirectPlayAss) {
-            playerView.subtitleView?.apply {
-                addView(AssSubtitleView(this.context, assHandler))
-            }
-        }
-
+        val zoomController = PlayerZoomController(playerView, if (appPreferences.exoPlayerDirectPlayAss) assHandler else null)
         playerLockScreenHelper = PlayerLockScreenHelper(this, playerBinding, orientationListener)
-        playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper)
+        playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper, zoomController)
 
         // Handle fullscreen switcher
         fullscreenSwitcher.setOnClickListener {
