@@ -156,14 +156,4 @@
     <string name="download_settings_dialog_title">Yükləmə yerini seç</string>
     <string name="download_settings_dialog_message">Yüklənmiş medianın harada saxlanılacağını seçin. Yükləmələr standart olaraq yalnız Wi-Fi üzərindən həyata keçirilir.</string>
     <string name="select_folder">Qovluq seçin</string>
-    <string name="pref_exoplayer_direct_play_ass_description"></string>
-    <plurals name="download_remove_title">
-        </plurals>
-    <string name="select_all"></string>
-    <string name="deselect_all"></string>
-    <string name="selected_count"></string>
-    <string name="download_location_not_set"></string>
-    <string name="download_location_not_set_description"></string>
-    <string name="download_location_inaccessible"></string>
-    <string name="download_location_inaccessible_description"></string>
 </resources>

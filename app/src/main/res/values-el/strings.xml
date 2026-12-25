@@ -157,19 +157,4 @@
         <item quantity="one">Αφαίρεση λήψης</item>
         <item quantity="other">Αφαίρεση λήψεων</item>
     </plurals>
-    <string name="media_service_unknown_page"></string>
-    <string name="media_service_no_items"></string>
-    <string name="media_service_auth_expired"></string>
-    <string name="media_service_invalid_id"></string>
-    <string name="media_service_car_section_favorites"></string>
-    <string name="media_service_car_section_audiobooks"></string>
-    <string name="media_service_car_section_playlists"></string>
-    <string name="pref_exoplayer_direct_play_ass_description"></string>
-    <string name="pref_exoplayer_network_buffer"></string>
-    <string name="network_buffer_auto"></string>
-    <string name="network_buffer_auto_description"></string>
-    <string name="network_buffer_large"></string>
-    <string name="network_buffer_large_description"></string>
-    <string name="network_buffer_extra_large"></string>
-    <string name="network_buffer_extra_large_description"></string>
 </resources>

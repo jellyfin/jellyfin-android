@@ -127,46 +127,4 @@
     <string name="skip_media_segment">跳過</string>
     <string name="external_player_mpvkt">mpvKt 播放器</string>
     <string name="no">否</string>
-    <string name="media_service_unknown_page"></string>
-    <string name="media_service_no_items"></string>
-    <string name="media_service_auth_expired"></string>
-    <string name="media_service_invalid_id"></string>
-    <string name="media_service_car_section_favorites"></string>
-    <string name="media_service_car_section_audiobooks"></string>
-    <string name="media_service_car_section_playlists"></string>
-    <string name="pref_exoplayer_allow_horizontal_gesture"></string>
-    <string name="pref_exoplayer_allow_horizontal_gesture_summary"></string>
-    <string name="pref_exoplayer_direct_play_ass_description"></string>
-    <string name="pref_exoplayer_network_buffer"></string>
-    <string name="network_buffer_auto"></string>
-    <string name="network_buffer_auto_description"></string>
-    <string name="network_buffer_large"></string>
-    <string name="network_buffer_large_description"></string>
-    <string name="network_buffer_extra_large"></string>
-    <string name="network_buffer_extra_large_description"></string>
-    <string name="downloads_empty"></string>
-    <string name="downloads_empty_description"></string>
-    <string name="special_episode"></string>
-    <string name="downloading_title"></string>
-    <string name="download_cancel"></string>
-    <string name="download_completed"></string>
-    <string name="download_progress"></string>
-    <plurals name="download_remove_title">
-        <item quantity="one">ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಿ</item>
-    </plurals>
-    <string name="download_remove_keep_local"></string>
-    <plurals name="download_remove_description">
-        <item quantity="one">ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಂದ \"%2$s\" ಅನ್ನು ತೆಗೆದುಹಾಕಲು ನೀವು ಬಯಸುವಿರಾ?</item>
-    </plurals>
-    <string name="download_incomplete"></string>
-    <string name="download_settings_dialog_title"></string>
-    <string name="download_settings_dialog_message"></string>
-    <string name="select_folder"></string>
-    <string name="select_all"></string>
-    <string name="deselect_all"></string>
-    <string name="selected_count"></string>
-    <string name="download_location_not_set"></string>
-    <string name="download_location_not_set_description"></string>
-    <string name="download_location_inaccessible"></string>
-    <string name="download_location_inaccessible_description"></string>
 </resources>
