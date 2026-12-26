@@ -394,6 +394,15 @@ class PlayerGestureHelper(
     init {
         @Suppress("ClickableViewAccessibility")
         playerView.setOnTouchListener { _, event ->
+            // A second finger starts a pinch, so drop a horizontal seek that the first finger began
+            if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && currentGesture == GestureDirection.HORIZONTAL) {
+                currentGesture = GestureDirection.NONE
+                isHorizontalSeeking = false
+                seekTimeAccumulator = 0L
+                seekStartPosition = 0L
+                mediaDuration = 0L
+                seekOverlayLayout.isVisible = false
+            }
             if (playerView.useController) {
                 when (event.pointerCount) {
                     1 -> gestureDetector.onTouchEvent(event)
