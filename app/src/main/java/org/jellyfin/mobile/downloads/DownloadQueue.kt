@@ -70,6 +70,7 @@ class DownloadQueue(
             }
 
             notificationProgressCallback.onEnd()
+            downloadNotificationManager.clearProgress(downloadWithFiles.download.id)
             downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.DOWNLOADED))
         } catch (e: CancellationException) {
             // The download could've been canceled by the app, in which case we need to refresh it before making changes
@@ -77,12 +78,15 @@ class DownloadQueue(
             if (download?.status == DownloadStatus.DOWNLOADING) {
                 downloadDao.update(download.copy(status = DownloadStatus.QUEUED))
             }
+            downloadNotificationManager.clearProgress(downloadWithFiles.download.id)
             throw e
         } catch (e: IOException) {
             downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.QUEUED))
+            downloadNotificationManager.clearProgress(downloadWithFiles.download.id)
             throw e
         } catch (e: Exception) {
             downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.ERROR))
+            downloadNotificationManager.clearProgress(downloadWithFiles.download.id)
             throw e
         }
     }

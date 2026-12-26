@@ -9,8 +9,11 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.Checkbox
@@ -51,6 +54,7 @@ fun DownloadsList(
     contentPadding: PaddingValues = PaddingValues.Zero,
     selection: Set<Long> = emptySet(),
     onToggleSelection: (DownloadEntity) -> Unit = {},
+    downloadProgress: Map<Long, Int> = emptyMap(),
 ) {
     val selectionMode = selection.isNotEmpty()
 
@@ -64,6 +68,7 @@ fun DownloadsList(
         ) { downloadFiles ->
             DownloadItem(
                 downloadFiles = downloadFiles,
+                downloadProgress = downloadProgress[downloadFiles.download.id],
                 onOpen = { onOpen(downloadFiles.download) },
                 onDownload = { onDownload(downloadFiles.download) },
                 onToggleSelection = { onToggleSelection(downloadFiles.download) },
@@ -84,6 +89,7 @@ fun DownloadItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     selectionMode: Boolean = false,
+    downloadProgress: Int? = null,
 ) {
     val (download, files) = downloadFiles
     val context = LocalContext.current
@@ -148,7 +154,26 @@ fun DownloadItem(
         },
         secondaryText = {
             if (download.status == DownloadStatus.DOWNLOADING || download.status == DownloadStatus.QUEUED) {
-                LinearProgressIndicator()
+                val progress = downloadProgress
+                if (progress != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LinearProgressIndicator(
+                            progress = progress / 100f,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.download_progress, progress),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1,
+                        )
+                    }
+                } else {
+                    LinearProgressIndicator()
+                }
             } else if (isVerified) {
                 Text(
                     text = Formatter.formatShortFileSize(context, files.sumOf { it.size }),
