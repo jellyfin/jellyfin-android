@@ -65,7 +65,7 @@
     <string name="dialog_web_view_not_supported_message">Šis įrenginys nepalaiko WebViews. \nĮdiekite suderinamą WebView realizaciją arba pereikite prie palaikomo įrenginio.</string>
     <string name="dialog_web_view_not_supported">WebView nepalaikomas</string>
     <string name="connection_error_unsupported_version_or_product">Nepalaikoma versija ar produktas</string>
-    <string name="bluetooth_permission_continue">Tęsti</string>
+    <string name="bluetooth_permission_continue">Toliau</string>
     <string name="bluetooth_permission_granted">Bluetooth prieiga suteikta</string>
     <string name="player_error_unspecific_exception">Kažkas atsitiko leistuvui</string>
     <string name="button_use_different_server">Naudoti kitą serverį</string>
