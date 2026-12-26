@@ -51,6 +51,7 @@ class ExternalPlayer(
     private val externalPlayerProfile: DeviceProfile = deviceProfileBuilder.getExternalPlayerProfile()
     private val apiClient: ApiClient = get()
     private val videosApi: VideosApi = apiClient.videosApi
+    private var expectsDuration = false
 
     private val playerContract = registry.register(
         "externalplayer",
@@ -64,6 +65,7 @@ class ExternalPlayer(
             Constants.MX_PLAYER_RESULT_ACTION -> handleMXPlayer(resultCode, intent)
             Constants.VLC_PLAYER_RESULT_ACTION -> handleVLCPlayer(resultCode, intent)
             Constants.MPVKT_PLAYER_RESULT_ACTION -> handleMPVKTPlayer(resultCode, intent)
+            Constants.REX_PLAYER_RESULT_ACTION -> handleREXPlayer(resultCode, intent)
             else -> {
                 if (action != null && resultCode != Activity.RESULT_CANCELED) {
                     Timber.d("Unknown action $action [resultCode=$resultCode]")
@@ -164,6 +166,7 @@ class ExternalPlayer(
             // VLC
             if (enabledSubUrl != null) putExtra("subtitles_location", enabledSubUrl)
         }
+        expectsDuration = source.runTime.isPositive()
         playerContract.launch(playerIntent)
         Timber.d(
             "Starting playback [id=${source.itemId}, title=${source.getName(context)}, " +
@@ -327,6 +330,30 @@ class ExternalPlayer(
                         notifyEvent(Constants.EVENT_TIME_UPDATE)
                         notifyEvent(Constants.EVENT_ENDED)
                     }
+                }
+            }
+            else -> {
+                Timber.d("Invalid state [player=$player, resultCode=$resultCode]")
+                notifyEvent(Constants.EVENT_CANCELED)
+                context.toast(R.string.external_player_unknown_error, Toast.LENGTH_LONG)
+            }
+        }
+    }
+
+    private fun handleREXPlayer(resultCode: Int, data: Intent) {
+        val player = "REX Player"
+        when (resultCode) {
+            Activity.RESULT_OK -> {
+                // Without a duration, the position can belong to a previously played file
+                val isStale = expectsDuration && !data.hasExtra("duration")
+                val position = if (isStale) -1 else data.getIntExtra("position", -1)
+                if (position > 0) {
+                    Timber.d("Playback stopped [player=$player, position=$position]")
+                    notifyEvent(Constants.EVENT_TIME_UPDATE, "$position")
+                    notifyEvent(Constants.EVENT_ENDED)
+                } else {
+                    Timber.d("Playback canceled [player=$player, position=$position]")
+                    notifyEvent(Constants.EVENT_CANCELED)
                 }
             }
             else -> {
