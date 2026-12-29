@@ -88,7 +88,7 @@
     <string name="dialog_button_open_settings">Öppna inställningar</string>
     <string name="video_player_integrated">Integrerad spelare</string>
     <string name="playback_info_stream_unknown_title">Okänd titel</string>
-    <string name="player_error_invalid_play_options">Oförmögen att lösa uppspelnings info</string>
+    <string name="player_error_invalid_play_options">Det gick inte att hämta uppspelningsinformationen</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">Försökte nå %d kandidat för inmatning, utan större framgång.</item>
         <item quantity="other">Försökte nå %d kandidater för inmatning, utan större framgång.</item>
@@ -149,8 +149,8 @@
     <string name="download_progress">%1$d%%</string>
     <string name="download_remove_keep_local">Behåll lokala fil(er)</string>
     <plurals name="download_remove_description">
-        <item quantity="one">Vill du ta bort %1\"%2$s\" från dina nedladdningar?</item>
-        <item quantity="other">Vill du ta bort dessa %1$s %1$d nedladdningar?</item>
+        <item quantity="one">Vill du ta bort ”%2$s” från dina nedladdningar?</item>
+        <item quantity="other">Vill du ta bort dessa %1$d nedladdningar?</item>
     </plurals>
     <string name="download_incomplete">Nedladdning ej slutförd</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Horisontella gester</string>
