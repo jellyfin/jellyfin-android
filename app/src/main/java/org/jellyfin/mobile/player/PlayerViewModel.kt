@@ -144,6 +144,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private var chapterMarkingUpdateJob: Job? = null
     private var skipMediaSegmentUpdateJob: Job? = null
     private var fallbackRetryJob: Job? = null
+    private var bufferingWatchdogJob: Job? = null
 
     /**
      * Returns the current ExoPlayer instance or null
@@ -295,6 +296,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
      */
     private fun releasePlayer() {
         notificationHelper.dismissNotification()
+        stopBufferingWatchdog()
         mediaSession.isActive = false
         mediaSession.release()
         playerOrNull?.run {
@@ -720,6 +722,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         // Notify fragment of current state
         _playerState.value = playbackState
 
+        // Trigger a fallback retry when playback stays buffering for too long
+        updateBufferingWatchdog(playWhenReady, playbackState)
+
         // Initialise various components
         if (playbackState == Player.STATE_READY) {
             if (!initialTracksSelected.getAndSet(true)) {
@@ -776,9 +781,55 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         playerOrNull?.updateSkipMediaSegmentButton()
     }
 
+    private fun updateBufferingWatchdog(playWhenReady: Boolean, playbackState: Int) {
+        if (playWhenReady && playbackState == Player.STATE_BUFFERING) {
+            startBufferingWatchdog()
+        } else {
+            stopBufferingWatchdog()
+        }
+    }
+
+    private fun startBufferingWatchdog() {
+        bufferingWatchdogJob?.cancel()
+        bufferingWatchdogJob = viewModelScope.launch {
+            delay(BUFFERING_STALL_TIMEOUT_MS)
+            val player = playerOrNull ?: return@launch
+            if (player.playbackState != Player.STATE_BUFFERING || !player.playWhenReady) return@launch
+            retryStalledPlayback()
+        }
+    }
+
+    private fun stopBufferingWatchdog() {
+        bufferingWatchdogJob?.cancel()
+        bufferingWatchdogJob = null
+    }
+
+    private fun retryStalledPlayback() {
+        val player = playerOrNull ?: return
+        val startPosition = player.currentPosition.milliseconds
+        Timber.w("Playback stalled while buffering for %d ms, retrying with fallback", BUFFERING_STALL_TIMEOUT_MS)
+        retryPlaybackWithFallback(
+            startPosition = startPosition,
+            errorMessage = getApplication<Application>().getString(R.string.player_error_playback_stalled),
+        )
+    }
+
+    private fun retryPlaybackWithFallback(startPosition: Duration, errorMessage: String) {
+        fallbackRetryJob?.cancel()
+        fallbackRetryJob = viewModelScope.launch {
+            val retried = queueManager.restartPlaybackWithFallback(startPosition)
+            if (retried) {
+                startBufferingWatchdog()
+            } else {
+                _error.postValue(errorMessage)
+            }
+        }
+    }
+
     override fun onPlayerError(error: PlaybackException) {
         if (error.cause is MediaCodecDecoderException && !fallbackPreferExtensionRenderers) {
             Timber.e(error.cause, "Decoder failed, attempting to restart playback with decoder extensions preferred")
+            stopBufferingWatchdog()
             playerOrNull?.run {
                 removeListener(this@PlayerViewModel)
                 release()
@@ -789,19 +840,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         } else {
             Timber.w(error, "Playback error, attempting fallback")
             val startPosition = (playerOrNull?.currentPosition ?: 0L).milliseconds
-            fallbackRetryJob?.cancel()
-            fallbackRetryJob = viewModelScope.launch {
-                val retried = queueManager.restartPlaybackWithFallback(startPosition)
-                if (!retried) {
-                    _error.postValue(error.localizedMessage.orEmpty())
-                }
-            }
+            retryPlaybackWithFallback(startPosition, error.localizedMessage.orEmpty())
         }
     }
 
     fun cancelFallbackRetry() {
         fallbackRetryJob?.cancel()
         fallbackRetryJob = null
+        stopBufferingWatchdog()
     }
 
     override fun onCleared() {
@@ -812,5 +858,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     fun setPlayerMenuHelper(menuHelper: PlayerMenuHelper) {
         playerMenuHelper = menuHelper
+    }
+
+    companion object {
+        private const val BUFFERING_STALL_TIMEOUT_MS = 20_000L
     }
 }
