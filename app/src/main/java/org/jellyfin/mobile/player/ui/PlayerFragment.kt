@@ -214,6 +214,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Disable controller animations
         playerView.setControllerAnimationEnabled(false)
 
+        playerView.fitSubtitlesToViewport()
         if (appPreferences.exoPlayerDirectPlayAss) {
             playerView.subtitleView?.apply {
                 addView(AssSubtitleView(this.context, assHandler))
