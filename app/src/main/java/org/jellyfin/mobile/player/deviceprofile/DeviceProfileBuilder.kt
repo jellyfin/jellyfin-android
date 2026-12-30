@@ -189,14 +189,28 @@ class DeviceProfileBuilder(
             container = container,
             codec = videoCodec,
             applyConditions = listOf(),
-            conditions = listOf(
-                ProfileCondition(
-                    condition = ProfileConditionType.EQUALS_ANY,
-                    property = ProfileConditionValue.VIDEO_PROFILE,
-                    value = profilesSet.joinToString("|"),
-                    isRequired = false,
-                ),
-            ),
+            conditions = buildList {
+                add(
+                    ProfileCondition(
+                        condition = ProfileConditionType.EQUALS_ANY,
+                        property = ProfileConditionValue.VIDEO_PROFILE,
+                        value = profilesSet.joinToString("|"),
+                        isRequired = false,
+                    ),
+                )
+                // Many Android decoders stall on interlaced H.264 (e.g. 1080i broadcast TV),
+                // let the server deinterlace it instead
+                if (videoCodec == "h264") {
+                    add(
+                        ProfileCondition(
+                            condition = ProfileConditionType.NOT_EQUALS,
+                            property = ProfileConditionValue.IS_INTERLACED,
+                            value = "true",
+                            isRequired = false,
+                        ),
+                    )
+                }
+            },
         )
     }
 
@@ -245,7 +259,7 @@ class DeviceProfileBuilder(
          * IMPORTANT: Don't change without updating [AVAILABLE_VIDEO_CODECS] and [AVAILABLE_AUDIO_CODECS]
          */
         private val SUPPORTED_CONTAINER_FORMATS = arrayOf(
-            "mp4", "fmp4", "webm", "mkv", "mp3", "ogg", "wav", "mpegts", "flv", "aac", "flac", "3gp",
+            "mp4", "fmp4", "webm", "mkv", "mp3", "ogg", "wav", "ts,mpegts", "flv", "aac", "flac", "3gp",
         )
 
         /**
