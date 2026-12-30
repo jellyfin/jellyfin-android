@@ -26,6 +26,7 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
 
     private val downloadDao: DownloadDao by inject()
     private val downloadManager: DownloadManager by inject()
+    private val downloadProgressManager: DownloadProgressManager by inject()
     private val activityEventHandler: ActivityEventHandler by inject()
     private val storageManager: StorageManager by inject()
 
@@ -33,6 +34,8 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
         .getAllDownloadsWithFiles()
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
+
+    val downloadProgress: StateFlow<Map<Long, Int>> = downloadProgressManager.progress
 
     private val _storageLocation = MutableStateFlow(storageManager.getStorageLocation())
     val storageLocation = _storageLocation.asStateFlow()

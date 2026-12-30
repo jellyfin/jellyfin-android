@@ -13,6 +13,7 @@ import org.jellyfin.mobile.utils.AndroidVersion
 
 class DownloadNotificationManager(
     val context: Context,
+    private val progressManager: DownloadProgressManager,
 ) {
     companion object {
         const val CHANNEL_ID = "downloads"
@@ -43,12 +44,21 @@ class DownloadNotificationManager(
         if (AndroidVersion.isAtLeastQ) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
     )
 
-    fun downloadFile(id: Long, name: String) = NotificationProgressCallback(context, notificationManager, id, name)
+    fun downloadFile(id: Long, name: String) = NotificationProgressCallback(
+        context,
+        notificationManager,
+        progressManager,
+        id,
+        name,
+    )
+
+    fun clearProgress(downloadId: Long) = progressManager.clearProgress(downloadId)
 }
 
 class NotificationProgressCallback(
     private val context: Context,
     private val notificationManager: NotificationManager,
+    private val progressManager: DownloadProgressManager,
     private val downloadId: Long,
     private val name: String,
 ) : FileDownloader.ProgressCallback {
@@ -93,6 +103,7 @@ class NotificationProgressCallback(
                 setProgress(0, 0, false)
                 setSmallIcon(android.R.drawable.stat_sys_download_done)
             }
+            progressManager.clearProgress(downloadId)
         } else {
             builder.apply {
                 setContentText(null)
@@ -100,6 +111,7 @@ class NotificationProgressCallback(
                 setProgress(100, progress, false)
                 setOngoing(false)
             }
+            progressManager.setProgress(downloadId, progress)
         }
 
         notificationManager.notify(DownloadNotificationManager.NOTIFICATION_ID, builder.build())
